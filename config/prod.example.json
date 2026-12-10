@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://api.example.com",
+  "STRIPE_PUBLISHABLE_KEY": "pk_live_REPLACE_ME",
+  "SENTRY_DSN": "https://PUBLIC_KEY@o0.ingest.de.sentry.io/0",
+  "APP_CONFIG_URL": "https://api.example.com/mobile/app-config.json"
+}

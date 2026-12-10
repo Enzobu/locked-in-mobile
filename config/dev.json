@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "https://api-lockedin.enzo-palermo.com",
+  "STRIPE_PUBLISHABLE_KEY": "pk_test_51T7FfaRqlzFKHYHmkwJzz5BQ3Ji72OugXdqYzYAETKczgvmzCHA6S3TPAejacdO9NBUIqcfB7aHsH6LjL0762brd002p1Rayje",
+  "SENTRY_DSN": "",
+  "APP_CONFIG_URL": ""
+}
