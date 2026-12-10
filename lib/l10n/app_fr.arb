@@ -530,5 +530,11 @@
   "reservationRefundNotApplicable": "Non applicable",
   "@reservationRefundNotApplicable": {"description": "Statut remboursement non applicable"},
   "reservationCancelledOn": "Annulée le {date}",
-  "@reservationCancelledOn": {"description": "Date d'annulation", "placeholders": {"date": {"type": "String"}}}
+  "@reservationCancelledOn": {"description": "Date d'annulation", "placeholders": {"date": {"type": "String"}}},
+  "updateRequiredTitle": "Mise à jour requise",
+  "@updateRequiredTitle": {"description": "Titre de l'écran de mise à jour obligatoire"},
+  "updateRequiredMessage": "Cette version de Locked'in n'est plus prise en charge. Installez la dernière version pour continuer.",
+  "@updateRequiredMessage": {"description": "Explication de l'écran de mise à jour obligatoire"},
+  "updateRequiredAction": "Mettre à jour",
+  "@updateRequiredAction": {"description": "Bouton ouvrant la fiche de l'app sur le store"}
 }

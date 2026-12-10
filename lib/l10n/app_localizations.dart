@@ -1349,6 +1349,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annulée le {date}'**
   String reservationCancelledOn(String date);
+
+  /// Titre de l'écran de mise à jour obligatoire
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour requise'**
+  String get updateRequiredTitle;
+
+  /// Explication de l'écran de mise à jour obligatoire
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette version de Locked\'in n\'est plus prise en charge. Installez la dernière version pour continuer.'**
+  String get updateRequiredMessage;
+
+  /// Bouton ouvrant la fiche de l'app sur le store
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour'**
+  String get updateRequiredAction;
 }
 
 class _AppLocalizationsDelegate
