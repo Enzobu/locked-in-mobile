@@ -1,221 +1,187 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:locked_in_mobile/core/models/customer.dart';
-import 'package:locked_in_mobile/core/network/api_exception.dart';
 import 'package:locked_in_mobile/features/auth/presentation/providers/auth_provider.dart';
-import 'package:locked_in_mobile/features/profile/domain/repositories/profile_repository.dart';
+import 'package:locked_in_mobile/features/profile/presentation/providers/profile_failure.dart';
 import 'package:locked_in_mobile/features/profile/presentation/providers/profile_provider.dart';
 
-final _testCustomer = Customer(
-  id: 1,
-  email: 'jean@example.com',
-  firstname: 'Jean',
-  lastname: 'Dupont',
-  birthDate: DateTime(1995, 6, 15),
-  createdAt: DateTime(2025, 1, 10),
-  updatedAt: DateTime(2026, 2, 15),
-);
+import 'profile_test_helpers.dart';
 
 void main() {
+  late FakeProfileRepository repository;
+  late ProviderContainer container;
+  late ProviderSubscription<ProfileUpdateState> subscription;
+
+  setUp(() {
+    repository = FakeProfileRepository();
+    container = ProviderContainer(
+      overrides: [
+        authProvider.overrideWith(() => FakeAuthNotifier(testCustomer)),
+        profileRepositoryProvider.overrideWithValue(repository),
+      ],
+    );
+    // Keeps the auto-disposed provider alive during the test.
+    subscription = container.listen(profileUpdateProvider, (_, _) {});
+  });
+
+  tearDown(() => container.dispose());
+
+  ProfileUpdateNotifier notifier() =>
+      container.read(profileUpdateProvider.notifier);
+
+  Future<bool> update({
+    String firstname = 'Jean',
+    String lastname = 'Dupont',
+    String email = 'jean@example.com',
+    String phone = '+33612345678',
+    String? currentPassword,
+  }) => notifier().updateProfile(
+    firstname: firstname,
+    lastname: lastname,
+    email: email,
+    phone: phone,
+    currentPassword: currentPassword,
+  );
+
   group('ProfileUpdateNotifier', () {
-    test('returns true and updates auth state on success', () async {
-      final updatedCustomer = _testCustomer.copyWith(
-        firstname: 'Pierre',
-        lastname: 'Martin',
-        email: 'pierre@example.com',
-        phone: '+33612345678',
+    test('sends only the changed fields and updates the session', () async {
+      final success = await update(firstname: 'Pierre', phone: '+33700000000');
+
+      expect(success, isTrue);
+      final sent = repository.updates.single;
+      expect(sent.firstname, 'Pierre');
+      expect(sent.lastname, isNull);
+      expect(sent.phone, '+33700000000');
+      expect(sent.email, isNull);
+      expect(container.read(authProvider).customer?.firstname, 'Pierre');
+      expect(
+        container.read(profileUpdateProvider).status,
+        ProfileUpdateStatus.success,
       );
-
-      final container = ProviderContainer(
-        overrides: [
-          authProvider.overrideWith(() => _FakeAuthNotifier(_testCustomer)),
-          profileRepositoryProvider.overrideWithValue(
-            _FakeProfileRepository(updatedCustomer),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final result = await container
-          .read(profileUpdateProvider.notifier)
-          .updateProfile(
-            firstname: 'Pierre',
-            lastname: 'Martin',
-            email: 'pierre@example.com',
-            phone: '+33612345678',
-          );
-
-      expect(result, isTrue);
-      final state = container.read(profileUpdateProvider);
-      expect(state.status, ProfileUpdateStatus.success);
-
-      final authState = container.read(authProvider);
-      expect(authState.customer?.firstname, 'Pierre');
     });
 
-    test('returns false and sets error on ApiException', () async {
-      final container = ProviderContainer(
-        overrides: [
-          authProvider.overrideWith(() => _FakeAuthNotifier(_testCustomer)),
-          profileRepositoryProvider.overrideWithValue(
-            const _ErrorProfileRepository(
-              ApiException(message: 'Server error', statusCode: 500),
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    test('sends an empty phone to remove the number', () async {
+      await update(phone: '');
 
-      final result = await container
-          .read(profileUpdateProvider.notifier)
-          .updateProfile(
-            firstname: 'Jean',
-            lastname: 'Dupont',
-            email: 'jean@example.com',
-          );
-
-      expect(result, isFalse);
-      final state = container.read(profileUpdateProvider);
-      expect(state.status, ProfileUpdateStatus.error);
-      expect(state.errorMessage, 'Server error');
+      expect(repository.updates.single.phone, '');
     });
 
-    test('extracts field errors from violations', () async {
-      final container = ProviderContainer(
-        overrides: [
-          authProvider.overrideWith(() => _FakeAuthNotifier(_testCustomer)),
-          profileRepositoryProvider.overrideWithValue(
-            const _ErrorProfileRepository(
-              ApiException(
-                message: 'Validation failed',
-                statusCode: 422,
-                data: {
-                  'violations': [
-                    {
-                      'propertyPath': 'email',
-                      'message': 'This value is already used.',
-                    },
-                  ],
-                },
-              ),
-            ),
-          ),
-        ],
+    test('does not call the API when nothing changed', () async {
+      expect(await update(), isTrue);
+      expect(repository.updates, isEmpty);
+    });
+
+    test('sends the current password with a new email', () async {
+      final success = await update(
+        email: 'New@Example.com',
+        currentPassword: 'secret',
       );
-      addTearDown(container.dispose);
 
-      final result = await container
-          .read(profileUpdateProvider.notifier)
-          .updateProfile(
-            firstname: 'Jean',
-            lastname: 'Dupont',
-            email: 'taken@example.com',
-          );
+      expect(success, isTrue);
+      expect(repository.updates.single.email, 'New@Example.com');
+      expect(repository.updates.single.currentPassword, 'secret');
+      expect(
+        container.read(profileUpdateProvider).pendingEmail,
+        'New@Example.com',
+      );
+    });
 
-      expect(result, isFalse);
+    test('treats a case-only difference as the same email', () async {
+      await update(email: 'JEAN@example.com', currentPassword: 'secret');
+
+      expect(repository.updates, isEmpty);
+    });
+
+    test('keeps the 422 messages by field', () async {
+      repository.error = violation('phone', 'Use the international format.');
+
+      expect(await update(phone: '0612'), isFalse);
+
       final state = container.read(profileUpdateProvider);
-      expect(state.status, ProfileUpdateStatus.error);
-      expect(state.hasFieldErrors, isTrue);
-      expect(state.fieldErrors['email'], 'This value is already used.');
+      expect(state.failure, ProfileFailure.invalidFields);
+      expect(state.fieldErrors, {'phone': 'Use the international format.'});
       expect(state.errorMessage, isNull);
     });
 
-    test('reset clears state', () async {
-      final container = ProviderContainer(
-        overrides: [
-          authProvider.overrideWith(() => _FakeAuthNotifier(_testCustomer)),
-          profileRepositoryProvider.overrideWithValue(
-            const _ErrorProfileRepository(
-              ApiException(message: 'error', statusCode: 500),
-            ),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    test('maps a 409 to an email already taken', () async {
+      repository.error = apiError(409);
 
-      await container
-          .read(profileUpdateProvider.notifier)
-          .updateProfile(
-            firstname: 'Jean',
-            lastname: 'Dupont',
-            email: 'jean@example.com',
-          );
+      await update(email: 'taken@example.com', currentPassword: 'secret');
 
+      final state = container.read(profileUpdateProvider);
+      expect(state.failure, ProfileFailure.emailTaken);
+      expect(state.hasErrorOn(ProfileField.email), isTrue);
+    });
+
+    test('clears the error of a field once it is edited', () async {
+      repository.error = violation('phone', 'Invalid.');
+      await update(phone: '0612');
+
+      notifier().clearFieldError(ProfileField.phone);
+
+      expect(container.read(profileUpdateProvider).fieldErrors, isEmpty);
+    });
+
+    test('clears a wrong password error from its field', () async {
+      repository.error = apiError(403);
+      await update(email: 'new@example.com', currentPassword: 'wrong');
       expect(
-        container.read(profileUpdateProvider).status,
-        ProfileUpdateStatus.error,
+        container.read(profileUpdateProvider).failure,
+        ProfileFailure.incorrectPassword,
       );
 
-      container.read(profileUpdateProvider.notifier).reset();
+      notifier().clearFieldError(ProfileField.currentPassword);
 
+      expect(container.read(profileUpdateProvider).failure, isNull);
+    });
+
+    test('a new screen starts without the previous error', () async {
+      repository.error = apiError(409);
+      await update(email: 'taken@example.com', currentPassword: 'secret');
+
+      // The edit screen is closed: nobody listens any more.
+      subscription.close();
+      await container.pump();
+
+      expect(container.read(profileUpdateProvider).failure, isNull);
+    });
+
+    test('cancels a pending email by sending the current one', () async {
+      await update(email: 'new@example.com', currentPassword: 'secret');
+      expect(container.read(authProvider).customer?.hasPendingEmail, isTrue);
+
+      expect(await notifier().cancelPendingEmail(), isTrue);
+
+      expect(repository.updates.last.email, 'jean@example.com');
+      expect(repository.updates.last.currentPassword, isNull);
+    });
+  });
+
+  group('ProfileFailure.fromError', () {
+    test('maps the status codes', () {
       expect(
-        container.read(profileUpdateProvider).status,
-        ProfileUpdateStatus.idle,
+        ProfileFailure.fromError(apiError(400)),
+        ProfileFailure.invalidLink,
+      );
+      expect(
+        ProfileFailure.fromError(apiError(429)),
+        ProfileFailure.tooManyAttempts,
+      );
+      expect(
+        ProfileFailure.fromError(apiError(503)),
+        ProfileFailure.serviceUnavailable,
+      );
+      expect(
+        ProfileFailure.fromError(
+          apiError(409),
+          onConflict: ProfileFailure.openReservation,
+        ),
+        ProfileFailure.openReservation,
+      );
+      expect(ProfileFailure.fromError(apiError(500)), ProfileFailure.generic);
+      expect(
+        ProfileFailure.fromError(const FormatException()),
+        ProfileFailure.generic,
       );
     });
   });
-}
-
-class _FakeAuthNotifier extends AuthNotifier {
-  _FakeAuthNotifier(this._customer);
-
-  final Customer? _customer;
-
-  @override
-  AuthState build() {
-    return AuthState(
-      status: _customer != null
-          ? AuthStatus.authenticated
-          : AuthStatus.unauthenticated,
-      customer: _customer,
-    );
-  }
-}
-
-class _FakeProfileRepository implements ProfileRepository {
-  const _FakeProfileRepository(this._customer);
-
-  final Customer _customer;
-
-  @override
-  Future<Customer> getProfile() async => _customer;
-
-  @override
-  Future<Customer> updateProfile({
-    required int customerId,
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) async => _customer;
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {}
-}
-
-class _ErrorProfileRepository implements ProfileRepository {
-  const _ErrorProfileRepository(this._exception);
-
-  final Exception _exception;
-
-  @override
-  Future<Customer> getProfile() => throw _exception;
-
-  @override
-  Future<Customer> updateProfile({
-    required int customerId,
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) => throw _exception;
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) => throw _exception;
 }

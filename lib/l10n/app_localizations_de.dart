@@ -667,6 +667,251 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das neue Passwort muss sich vom aktuellen unterscheiden';
 
   @override
+  String get profilePhoneHelper => 'Internationales Format, z. B. +33612345678';
+
+  @override
+  String get profileEmailChangeHint =>
+      'Bestätigen Sie die Änderung Ihrer Adresse mit Ihrem Passwort. Ein Bestätigungslink wird an die neue Adresse gesendet.';
+
+  @override
+  String get profileEmailTaken => 'Diese E-Mail-Adresse wird bereits verwendet';
+
+  @override
+  String profileEmailChangePending(String email) {
+    return 'Ein Bestätigungslink wurde an $email gesendet. Bis dahin bleibt Ihre aktuelle Adresse gültig.';
+  }
+
+  @override
+  String profilePendingEmail(String email) {
+    return 'Wartet auf Bestätigung: $email';
+  }
+
+  @override
+  String get profilePendingEmailCancel => 'Änderung abbrechen';
+
+  @override
+  String get profileTooManyAttempts =>
+      'Zu viele Versuche. Versuchen Sie es in 15 Minuten erneut.';
+
+  @override
+  String get profileNetworkError =>
+      'Keine Verbindung. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.';
+
+  @override
+  String get emailChangeConfirmTitle => 'E-Mail-Bestätigung';
+
+  @override
+  String get emailChangeConfirming => 'Ihre neue Adresse wird bestätigt…';
+
+  @override
+  String emailChangeConfirmed(String email) {
+    return 'Ihre E-Mail-Adresse lautet jetzt $email.';
+  }
+
+  @override
+  String get emailChangeInvalidLink =>
+      'Dieser Link ist ungültig, abgelaufen oder wurde bereits verwendet. Fordern Sie in Ihrem Profil einen neuen an.';
+
+  @override
+  String get emailChangeTaken =>
+      'Diese Adresse gehört inzwischen zu einem anderen Konto. Die Änderung wurde abgebrochen.';
+
+  @override
+  String get profileBackToProfile => 'Zurück zum Profil';
+
+  @override
+  String get profileAccountSection => 'Daten und Konto';
+
+  @override
+  String get profileInvoices => 'Zahlungen und Rechnungen';
+
+  @override
+  String get profileExportData => 'Meine Daten herunterladen';
+
+  @override
+  String get profileExportError =>
+      'Ihre Daten konnten nicht heruntergeladen werden. Versuchen Sie es erneut.';
+
+  @override
+  String get profileDeleteAccount => 'Mein Konto löschen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Dieser Vorgang ist endgültig und kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccountPersonalData =>
+      'Ihre persönlichen Daten (Name, E-Mail, Telefon, Adressen) werden sofort gelöscht.';
+
+  @override
+  String get deleteAccountCards =>
+      'Ihre gespeicherten Karten werden bei unserem Zahlungsdienstleister gelöscht.';
+
+  @override
+  String get deleteAccountRecords =>
+      'Ihre früheren Reservierungen und Rechnungen werden ohne personenbezogene Daten aufbewahrt, wie es das Buchhaltungsrecht verlangt.';
+
+  @override
+  String get deleteAccountLogout =>
+      'Sie werden abgemeldet. Sie können mit derselben Adresse ein neues Konto erstellen.';
+
+  @override
+  String get deleteAccountExportHint =>
+      'Sie können zuerst eine Kopie Ihrer Daten herunterladen.';
+
+  @override
+  String get deleteAccountAcknowledge =>
+      'Ich verstehe, dass die Löschung endgültig ist';
+
+  @override
+  String get deleteAccountConfirm => 'Endgültig löschen';
+
+  @override
+  String get deleteAccountOpenReservation =>
+      'Sie haben eine laufende Reservierung oder eine ausstehende Zahlung. Beenden oder stornieren Sie sie, bevor Sie Ihr Konto löschen.';
+
+  @override
+  String get deleteAccountUnavailable =>
+      'Der Zahlungsdienst ist nicht erreichbar. Es wurde nichts gelöscht: Versuchen Sie es gleich erneut.';
+
+  @override
+  String get deleteAccountError =>
+      'Das Konto konnte nicht gelöscht werden. Versuchen Sie es erneut.';
+
+  @override
+  String get deleteAccountDone => 'Ihr Konto wurde gelöscht.';
+
+  @override
+  String get legalTitle => 'Rechtliche Hinweise';
+
+  @override
+  String get legalTermsOfSale => 'Allgemeine Verkaufsbedingungen';
+
+  @override
+  String get legalNotice => 'Impressum';
+
+  @override
+  String legalVersion(String version) {
+    return 'Fassung vom $version';
+  }
+
+  @override
+  String legalAcceptedOn(String date) {
+    return 'Akzeptiert am $date';
+  }
+
+  @override
+  String get legalNotAccepted => 'Neue Fassung zu akzeptieren';
+
+  @override
+  String get legalUpdateRequired =>
+      'Unsere Bedingungen wurden aktualisiert. Akzeptieren Sie sie, um wieder reservieren zu können.';
+
+  @override
+  String get legalAcceptButton => 'Ich akzeptiere die neuen Bedingungen';
+
+  @override
+  String get legalAccepted => 'Bedingungen akzeptiert';
+
+  @override
+  String get legalAcceptError =>
+      'Ihre Zustimmung konnte nicht gespeichert werden. Versuchen Sie es erneut.';
+
+  @override
+  String get legalOpenError => 'Dieser Link kann nicht geöffnet werden.';
+
+  @override
+  String get supportIntro =>
+      'Eine Frage, ein Problem mit einem Schließfach? Unser Team antwortet per E-Mail, meist innerhalb eines Werktags.';
+
+  @override
+  String get supportContact => 'Schreiben Sie uns';
+
+  @override
+  String get supportEmailSubject => 'Support-Anfrage';
+
+  @override
+  String get supportReportLocker => 'Blockiertes Schließfach melden';
+
+  @override
+  String get supportReportLockerSubtitle =>
+      'Das Schließfach öffnet nicht, ein Gegenstand steckt fest…';
+
+  @override
+  String get supportReportLockerSubject => 'Blockiertes Schließfach';
+
+  @override
+  String get supportReportLockerBody =>
+      'Reservierungscode:\nAdresse der Station:\nSchließfachnummer:\nBeschreibung des Problems:\n';
+
+  @override
+  String get supportHelpCenter => 'Hilfe-Center';
+
+  @override
+  String supportNoMailApp(String email) {
+    return 'Keine E-Mail-App verfügbar. Schreiben Sie uns an $email.';
+  }
+
+  @override
+  String get invoicesEmpty => 'Noch keine Rechnungen';
+
+  @override
+  String get invoicesEmptySubtitle =>
+      'Ihre Rechnungen erscheinen hier nach jeder Zahlung.';
+
+  @override
+  String get invoicesNetPaid => 'Insgesamt bezahlt';
+
+  @override
+  String get invoiceBooking => 'Reservierung';
+
+  @override
+  String get invoiceOvertime => 'Überschreitung';
+
+  @override
+  String get invoiceCreditNote => 'Erstattung';
+
+  @override
+  String invoiceCredits(String number) {
+    return 'Gutschrift zur Rechnung $number';
+  }
+
+  @override
+  String invoiceIssuedOn(String date) {
+    return 'Ausgestellt am $date';
+  }
+
+  @override
+  String invoiceReservation(String code) {
+    return 'Reservierung $code';
+  }
+
+  @override
+  String get invoiceExclTax => 'Nettobetrag';
+
+  @override
+  String invoiceVat(String rate) {
+    return 'MwSt. ($rate %)';
+  }
+
+  @override
+  String get invoiceTotal => 'Gesamtbetrag inkl. MwSt.';
+
+  @override
+  String get invoiceDownload => 'PDF herunterladen';
+
+  @override
+  String get invoiceDownloadError =>
+      'Die Rechnung konnte nicht heruntergeladen werden. Versuchen Sie es erneut.';
+
+  @override
+  String get invoicesLoadError =>
+      'Ihre Rechnungen konnten nicht geladen werden.';
+
+  @override
+  String get reservationInvoices => 'Belege und Rechnungen';
+
+  @override
   String get bookingSlotUnavailable =>
       'Dieser Zeitraum ist für dieses Schließfach nicht mehr verfügbar. Bitte wähle einen anderen.';
 

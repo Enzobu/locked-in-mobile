@@ -6,10 +6,12 @@ class Customer {
     required this.email,
     required this.firstname,
     required this.lastname,
-    required this.birthDate,
     required this.createdAt,
     required this.updatedAt,
+    this.birthDate,
     this.phone,
+    this.pendingEmail,
+    this.locale,
     this.roles = const [],
     this.addresses = const [],
   });
@@ -19,7 +21,15 @@ class Customer {
   final String firstname;
   final String lastname;
   final String? phone;
-  final DateTime birthDate;
+
+  /// New email waiting for its confirmation link, null when none.
+  final String? pendingEmail;
+
+  /// Language of the emails sent by the backend (fr, en, de, it).
+  final String? locale;
+
+  /// Optional since the backend made it so (no age check, GDPR minimisation).
+  final DateTime? birthDate;
   final List<String> roles;
   final List<Address> addresses;
   final DateTime createdAt;
@@ -29,12 +39,16 @@ class Customer {
 
   Address? get primaryAddress => addresses.isNotEmpty ? addresses.first : null;
 
+  bool get hasPendingEmail => pendingEmail != null && pendingEmail!.isNotEmpty;
+
   Customer copyWith({
     int? id,
     String? email,
     String? firstname,
     String? lastname,
     String? phone,
+    String? pendingEmail,
+    String? locale,
     DateTime? birthDate,
     List<String>? roles,
     List<Address>? addresses,
@@ -47,6 +61,8 @@ class Customer {
       firstname: firstname ?? this.firstname,
       lastname: lastname ?? this.lastname,
       phone: phone ?? this.phone,
+      pendingEmail: pendingEmail ?? this.pendingEmail,
+      locale: locale ?? this.locale,
       birthDate: birthDate ?? this.birthDate,
       roles: roles ?? this.roles,
       addresses: addresses ?? this.addresses,
@@ -63,6 +79,8 @@ class Customer {
         other.email == email &&
         other.firstname == firstname &&
         other.lastname == lastname &&
+        other.phone == phone &&
+        other.pendingEmail == pendingEmail &&
         other.birthDate == birthDate &&
         other.createdAt == createdAt &&
         other.updatedAt == updatedAt;
@@ -74,6 +92,8 @@ class Customer {
     email,
     firstname,
     lastname,
+    phone,
+    pendingEmail,
     birthDate,
     createdAt,
     updatedAt,

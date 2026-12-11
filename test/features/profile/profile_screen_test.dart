@@ -4,10 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:locked_in_mobile/core/models/address.dart';
 import 'package:locked_in_mobile/core/models/customer.dart';
+import 'package:locked_in_mobile/core/utils/link_launcher.dart';
 import 'package:locked_in_mobile/features/auth/presentation/providers/auth_provider.dart';
+import 'package:locked_in_mobile/features/profile/presentation/providers/legal_providers.dart';
 import 'package:locked_in_mobile/features/profile/presentation/screens/profile_screen.dart';
 import 'package:locked_in_mobile/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'profile_test_helpers.dart';
 
 final _testCustomer = Customer(
   id: 1,
@@ -49,9 +53,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  late FakeLinkLauncher launcher;
+
+  setUp(() => launcher = FakeLinkLauncher());
+
   Widget createTestWidget({Customer? customer}) {
     return ProviderScope(
-      overrides: [authProvider.overrideWith(() => _FakeAuthNotifier(customer))],
+      overrides: [
+        authProvider.overrideWith(() => _FakeAuthNotifier(customer)),
+        legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
+        linkLauncherProvider.overrideWithValue(launcher),
+      ],
       child: const MaterialApp(
         localizationsDelegates: [
           AppLocalizations.delegate,
@@ -122,6 +134,33 @@ void main() {
 
       expect(find.text('?'), findsOneWidget);
       expect(find.text('-'), findsAtLeast(1));
+    });
+
+    testWidgets('opens the terms of service in force', (tester) async {
+      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+      await tester.pumpAndSettle();
+
+      final terms = find.text("Conditions d'utilisation");
+      await tester.scrollUntilVisible(
+        terms,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(terms);
+      await tester.pumpAndSettle();
+
+      expect(launcher.urls, ['https://legal.test/terms-of-service']);
+    });
+
+    testWidgets('shows a pending email change', (tester) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          customer: _testCustomer.copyWith(pendingEmail: 'new@example.com'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('new@example.com'), findsOneWidget);
     });
   });
 }

@@ -662,6 +662,249 @@ class AppLocalizationsIt extends AppLocalizations {
       'La nuova password deve essere diversa da quella attuale';
 
   @override
+  String get profilePhoneHelper => 'Formato internazionale, es. +33612345678';
+
+  @override
+  String get profileEmailChangeHint =>
+      'Per cambiare indirizzo, conferma con la tua password. Un link di conferma sarà inviato al nuovo indirizzo.';
+
+  @override
+  String get profileEmailTaken => 'Questo indirizzo email è già in uso';
+
+  @override
+  String profileEmailChangePending(String email) {
+    return 'Un link di conferma è stato inviato a $email. Fino ad allora il tuo indirizzo attuale resta valido.';
+  }
+
+  @override
+  String profilePendingEmail(String email) {
+    return 'In attesa di conferma: $email';
+  }
+
+  @override
+  String get profilePendingEmailCancel => 'Annulla la modifica';
+
+  @override
+  String get profileTooManyAttempts =>
+      'Troppi tentativi. Riprova tra 15 minuti.';
+
+  @override
+  String get profileNetworkError =>
+      'Connessione impossibile. Controlla la rete e riprova.';
+
+  @override
+  String get emailChangeConfirmTitle => 'Conferma dell\'email';
+
+  @override
+  String get emailChangeConfirming => 'Conferma del nuovo indirizzo…';
+
+  @override
+  String emailChangeConfirmed(String email) {
+    return 'Il tuo indirizzo email ora è $email.';
+  }
+
+  @override
+  String get emailChangeInvalidLink =>
+      'Questo link non è valido, è scaduto o è già stato usato. Richiedine uno nuovo dal profilo.';
+
+  @override
+  String get emailChangeTaken =>
+      'Questo indirizzo ora appartiene a un altro account. La modifica è stata annullata.';
+
+  @override
+  String get profileBackToProfile => 'Torna al profilo';
+
+  @override
+  String get profileAccountSection => 'Dati e account';
+
+  @override
+  String get profileInvoices => 'Pagamenti e fatture';
+
+  @override
+  String get profileExportData => 'Scarica i miei dati';
+
+  @override
+  String get profileExportError =>
+      'Impossibile scaricare i tuoi dati. Riprova.';
+
+  @override
+  String get profileDeleteAccount => 'Elimina il mio account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Questa azione è definitiva e non può essere annullata.';
+
+  @override
+  String get deleteAccountPersonalData =>
+      'I tuoi dati personali (nome, email, telefono, indirizzi) vengono cancellati subito.';
+
+  @override
+  String get deleteAccountCards =>
+      'Le tue carte salvate vengono eliminate presso il nostro fornitore di pagamento.';
+
+  @override
+  String get deleteAccountRecords =>
+      'Le prenotazioni e le fatture passate sono conservate senza dati personali, come richiesto dalla legge contabile.';
+
+  @override
+  String get deleteAccountLogout =>
+      'Verrai disconnesso. Potrai creare un nuovo account con lo stesso indirizzo.';
+
+  @override
+  String get deleteAccountExportHint =>
+      'Puoi prima scaricare una copia dei tuoi dati.';
+
+  @override
+  String get deleteAccountAcknowledge =>
+      'Ho capito che l\'eliminazione è definitiva';
+
+  @override
+  String get deleteAccountConfirm => 'Elimina definitivamente';
+
+  @override
+  String get deleteAccountOpenReservation =>
+      'Hai una prenotazione in corso o un pagamento in sospeso. Terminala o annullala prima di eliminare l\'account.';
+
+  @override
+  String get deleteAccountUnavailable =>
+      'Il servizio di pagamento non è disponibile. Nulla è stato eliminato: riprova tra qualche istante.';
+
+  @override
+  String get deleteAccountError => 'Impossibile eliminare l\'account. Riprova.';
+
+  @override
+  String get deleteAccountDone => 'Il tuo account è stato eliminato.';
+
+  @override
+  String get legalTitle => 'Informazioni legali';
+
+  @override
+  String get legalTermsOfSale => 'Condizioni generali di vendita';
+
+  @override
+  String get legalNotice => 'Note legali';
+
+  @override
+  String legalVersion(String version) {
+    return 'Versione del $version';
+  }
+
+  @override
+  String legalAcceptedOn(String date) {
+    return 'Accettata il $date';
+  }
+
+  @override
+  String get legalNotAccepted => 'Nuova versione da accettare';
+
+  @override
+  String get legalUpdateRequired =>
+      'I nostri termini sono stati aggiornati. Accettali per poter prenotare di nuovo.';
+
+  @override
+  String get legalAcceptButton => 'Accetto i nuovi termini';
+
+  @override
+  String get legalAccepted => 'Termini accettati';
+
+  @override
+  String get legalAcceptError =>
+      'Impossibile registrare l\'accettazione. Riprova.';
+
+  @override
+  String get legalOpenError => 'Impossibile aprire questo link.';
+
+  @override
+  String get supportIntro =>
+      'Una domanda, un problema con un armadietto? Il nostro team risponde via email, di solito entro un giorno lavorativo.';
+
+  @override
+  String get supportContact => 'Scrivici';
+
+  @override
+  String get supportEmailSubject => 'Richiesta di assistenza';
+
+  @override
+  String get supportReportLocker => 'Segnala un armadietto bloccato';
+
+  @override
+  String get supportReportLockerSubtitle =>
+      'L\'armadietto non si apre, un oggetto è rimasto bloccato…';
+
+  @override
+  String get supportReportLockerSubject => 'Armadietto bloccato';
+
+  @override
+  String get supportReportLockerBody =>
+      'Codice di prenotazione:\nIndirizzo della postazione:\nNumero dell\'armadietto:\nDescrizione del problema:\n';
+
+  @override
+  String get supportHelpCenter => 'Centro assistenza';
+
+  @override
+  String supportNoMailApp(String email) {
+    return 'Nessuna app email disponibile. Scrivici a $email.';
+  }
+
+  @override
+  String get invoicesEmpty => 'Nessuna fattura per ora';
+
+  @override
+  String get invoicesEmptySubtitle =>
+      'Le tue fatture compaiono qui dopo ogni pagamento.';
+
+  @override
+  String get invoicesNetPaid => 'Totale pagato';
+
+  @override
+  String get invoiceBooking => 'Prenotazione';
+
+  @override
+  String get invoiceOvertime => 'Superamento';
+
+  @override
+  String get invoiceCreditNote => 'Rimborso';
+
+  @override
+  String invoiceCredits(String number) {
+    return 'Nota di credito sulla fattura $number';
+  }
+
+  @override
+  String invoiceIssuedOn(String date) {
+    return 'Emessa il $date';
+  }
+
+  @override
+  String invoiceReservation(String code) {
+    return 'Prenotazione $code';
+  }
+
+  @override
+  String get invoiceExclTax => 'Importo IVA esclusa';
+
+  @override
+  String invoiceVat(String rate) {
+    return 'IVA ($rate%)';
+  }
+
+  @override
+  String get invoiceTotal => 'Totale IVA inclusa';
+
+  @override
+  String get invoiceDownload => 'Scarica il PDF';
+
+  @override
+  String get invoiceDownloadError =>
+      'Impossibile scaricare la fattura. Riprova.';
+
+  @override
+  String get invoicesLoadError => 'Impossibile caricare le fatture.';
+
+  @override
+  String get reservationInvoices => 'Ricevute e fatture';
+
+  @override
   String get bookingSlotUnavailable =>
       'Questa fascia oraria non è più disponibile per questo armadietto. Scegline un\'altra.';
 

@@ -112,6 +112,17 @@ class _ReservationDetailScreenState
               _PeriodSection(reservation: reservation),
               const SizedBox(height: 20),
               _SpecificationsSection(reservation: reservation),
+              // Receipts live in the profile feature (TK-091): linked by path.
+              if (reservation.status != ReservationStatus.pending) ...[
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(
+                    '/profile/invoices?reservationId=${reservation.id}',
+                  ),
+                  icon: const Icon(LucideIcons.receipt, size: 18),
+                  label: Text(l10n.reservationInvoices),
+                ),
+              ],
               if (_isActive) ...[
                 const SizedBox(height: 32),
                 _OpenLockerButton(onPressed: _onOpenLocker),

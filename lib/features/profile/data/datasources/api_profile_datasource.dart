@@ -1,3 +1,4 @@
+import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import 'profile_datasource.dart';
 
@@ -6,51 +7,63 @@ class ApiProfileDatasource implements ProfileDatasource {
 
   final DioClient dioClient;
 
+  static const _updateProfilePath = '/api/customers';
+  static const _passwordPath = '/api/customers/me/password';
+  static const _confirmEmailPath = '/api/customers/me/email/confirm';
+  static const _exportPath = '/api/customers/me/export';
+
   @override
   Future<Map<String, dynamic>> getProfile() async {
     final response = await dioClient.get<Map<String, dynamic>>(
-      '/api/customers/me',
+      ApiConstants.customerMe,
     );
     return response.data!;
   }
 
   @override
-  Future<void> changePassword({
+  Future<Map<String, dynamic>> updateProfile(
+    Map<String, dynamic> changes,
+  ) async {
+    // DioClient.patch sends application/merge-patch+json, accepted here.
+    final response = await dioClient.patch<Map<String, dynamic>>(
+      _updateProfilePath,
+      data: changes,
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<Map<String, dynamic>> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
-    await dioClient.post<void>(
-      '/api/customers/me/password',
+    final response = await dioClient.post<Map<String, dynamic>>(
+      _passwordPath,
       data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(String token) async {
+    final response = await dioClient.post<Map<String, dynamic>>(
+      _confirmEmailPath,
+      data: {'token': token},
+    );
+    return response.data!;
+  }
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    await dioClient.delete<void>(
+      ApiConstants.customerMe,
+      data: {'password': password},
     );
   }
 
   @override
-  // TODO: Remplacer par PATCH /api/customers/me quand le backend le supportera
-  Future<Map<String, dynamic>> updateProfile({
-    required int customerId,
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) async {
-    final data = <String, dynamic>{
-      'firstname': firstname,
-      'lastname': lastname,
-      'email': email,
-    };
-    // TODO: Envoyer phone quand le backend ajoutera le champ
-    // if (phone != null) {
-    //   data['phone'] = phone;
-    // }
-
-    await dioClient.patch<Map<String, dynamic>>(
-      '/api/customers/$customerId',
-      data: data,
-    );
-
-    // Re-fetch via /me pour avoir un format cohérent (le PATCH standard
-    // API Platform renvoie un format différent du contrôleur custom /me)
-    return getProfile();
+  Future<Map<String, dynamic>> exportPersonalData() async {
+    final response = await dioClient.get<Map<String, dynamic>>(_exportPath);
+    return response.data!;
   }
 }

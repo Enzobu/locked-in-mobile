@@ -2,183 +2,176 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:locked_in_mobile/core/models/address.dart';
-import 'package:locked_in_mobile/core/models/customer.dart';
+import 'package:go_router/go_router.dart';
 import 'package:locked_in_mobile/features/auth/presentation/providers/auth_provider.dart';
-import 'package:locked_in_mobile/features/profile/domain/repositories/profile_repository.dart';
 import 'package:locked_in_mobile/features/profile/presentation/providers/profile_provider.dart';
 import 'package:locked_in_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:locked_in_mobile/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final _testCustomer = Customer(
-  id: 1,
-  email: 'jean.dupont@email.com',
-  firstname: 'Jean',
-  lastname: 'Dupont',
-  phone: '+33612345678',
-  birthDate: DateTime(1995, 6, 15),
-  addresses: const [
-    Address(
-      id: 1,
-      number: '22',
-      city: 'Paris',
-      country: 'France',
-      street: 'Rue de Test',
-    ),
-  ],
-  createdAt: DateTime(2025, 1, 10),
-  updatedAt: DateTime(2026, 2, 15),
-);
-
-class _FakeAuthNotifier extends AuthNotifier {
-  _FakeAuthNotifier(this._customer);
-
-  final Customer? _customer;
-
-  @override
-  AuthState build() {
-    return AuthState(
-      status: _customer != null
-          ? AuthStatus.authenticated
-          : AuthStatus.unauthenticated,
-      customer: _customer,
-    );
-  }
-}
-
-class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository(this._customer);
-
-  final Customer _customer;
-
-  @override
-  Future<Customer> getProfile() async => _customer;
-
-  @override
-  Future<Customer> updateProfile({
-    required int customerId,
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) async {
-    return _customer.copyWith(
-      firstname: firstname,
-      lastname: lastname,
-      email: email,
-      phone: phone,
-    );
-  }
-
-  @override
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {}
-}
+import 'profile_test_helpers.dart';
 
 void main() {
+  late FakeProfileRepository repository;
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+    repository = FakeProfileRepository();
   });
 
-  Widget createTestWidget({Customer? customer}) {
-    return ProviderScope(
-      overrides: [
-        authProvider.overrideWith(() => _FakeAuthNotifier(customer)),
-        profileRepositoryProvider.overrideWithValue(
-          _FakeProfileRepository(customer ?? _testCustomer),
+  Widget app() {
+    final router = GoRouter(
+      initialLocation: '/profile/edit',
+      routes: [
+        GoRoute(
+          path: '/profile',
+          builder: (context, state) => const Scaffold(body: Text('PROFILE')),
+        ),
+        GoRoute(
+          path: '/profile/edit',
+          builder: (context, state) => const EditProfileScreen(),
         ),
       ],
-      child: const MaterialApp(
-        localizationsDelegates: [
+    );
+    return ProviderScope(
+      overrides: [
+        authProvider.overrideWith(() => FakeAuthNotifier(testCustomer)),
+        profileRepositoryProvider.overrideWithValue(repository),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: [Locale('fr')],
-        locale: Locale('fr'),
-        home: EditProfileScreen(),
+        supportedLocales: const [Locale('fr')],
+        locale: const Locale('fr'),
       ),
     );
   }
 
+  Finder field(String text) => find.widgetWithText(TextFormField, text);
+  final passwordField = find.byKey(const Key('currentPasswordField'));
+
+  Future<void> save(WidgetTester tester) async {
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+  }
+
   group('EditProfileScreen', () {
-    testWidgets('pre-fills form fields with customer data', (tester) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+    testWidgets('sends the phone in the international format', (tester) async {
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
-      expect(find.text('Jean'), findsOneWidget);
-      expect(find.text('Dupont'), findsOneWidget);
-      expect(find.text('jean.dupont@email.com'), findsOneWidget);
-      expect(find.text('+33612345678'), findsOneWidget);
+      await tester.enterText(field('+33612345678'), '+33 7 00 00 00 00');
+      await save(tester);
+
+      expect(repository.updates.single.phone, '+33700000000');
+      expect(find.text('PROFILE'), findsOneWidget);
     });
 
-    testWidgets('shows validation errors on empty required fields', (
+    testWidgets('refuses a national phone number before sending', (
       tester,
     ) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
-      // Clear firstname field
-      final firstnameField = find.text('Jean');
-      await tester.tap(firstnameField);
-      await tester.pumpAndSettle();
-      await tester.enterText(firstnameField, '');
-      await tester.pumpAndSettle();
+      await tester.enterText(field('+33612345678'), '0612345678');
+      await save(tester);
 
-      // Clear lastname field
-      final lastnameField = find.text('Dupont');
-      await tester.tap(lastnameField);
-      await tester.pumpAndSettle();
-      await tester.enterText(lastnameField, '');
-      await tester.pumpAndSettle();
-
-      // Tap save button
-      await tester.tap(find.text('Enregistrer'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Le prénom est requis'), findsOneWidget);
-      expect(find.text('Le nom est requis'), findsOneWidget);
+      expect(repository.updates, isEmpty);
     });
 
-    testWidgets('shows validation error for invalid email', (tester) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+    testWidgets('asks for the password only when the email changes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
+      expect(passwordField, findsNothing);
 
-      final emailField = find.text('jean.dupont@email.com');
-      await tester.tap(emailField);
+      await tester.enterText(field('jean@example.com'), 'new@example.com');
       await tester.pumpAndSettle();
-      await tester.enterText(emailField, 'invalid-email');
-      await tester.pumpAndSettle();
+      expect(passwordField, findsOneWidget);
 
-      await tester.tap(find.text('Enregistrer'));
-      await tester.pumpAndSettle();
+      await save(tester);
+      expect(repository.updates, isEmpty, reason: 'password is required');
 
-      expect(find.text("L'email n'est pas valide"), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: passwordField,
+          matching: find.byType(TextFormField),
+        ),
+        'secret',
+      );
+      await save(tester);
+
+      expect(repository.updates.single.email, 'new@example.com');
+      expect(repository.updates.single.currentPassword, 'secret');
     });
 
-    testWidgets('displays save button in app bar', (tester) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+    testWidgets('shows a 409 under the email, then clears it on edit', (
+      tester,
+    ) async {
+      repository.error = apiError(409);
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
-      expect(find.text('Enregistrer'), findsOneWidget);
+      await tester.enterText(field('jean@example.com'), 'taken@example.com');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: passwordField,
+          matching: find.byType(TextFormField),
+        ),
+        'secret',
+      );
+      await save(tester);
+
+      const taken = 'Cette adresse email est déjà utilisée';
+      expect(find.text(taken), findsOneWidget);
+
+      await tester.enterText(field('taken@example.com'), 'other@example.com');
+      await tester.pumpAndSettle();
+      expect(find.text(taken), findsNothing);
+
+      // The stale error does not block the next submission.
+      repository.error = null;
+      await save(tester);
+      expect(repository.updates.last.email, 'other@example.com');
     });
 
-    testWidgets('displays edit profile title', (tester) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+    testWidgets('shows the server message of a 422 under its field', (
+      tester,
+    ) async {
+      repository.error = violation('lastname', 'Server says no.');
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
-      expect(find.text('Modifier le profil'), findsOneWidget);
+      await tester.enterText(field('Dupont'), 'X');
+      await save(tester);
+      expect(find.text('Server says no.'), findsOneWidget);
+
+      await tester.enterText(field('X'), 'Martin');
+      await tester.pumpAndSettle();
+      expect(find.text('Server says no.'), findsNothing);
     });
 
-    testWidgets('displays phone field', (tester) async {
-      await tester.pumpWidget(createTestWidget(customer: _testCustomer));
+    testWidgets('shows a banner when attempts are rate limited', (
+      tester,
+    ) async {
+      repository.error = apiError(429);
+      await tester.pumpWidget(app());
       await tester.pumpAndSettle();
 
-      expect(find.text('Téléphone'), findsOneWidget);
+      await tester.enterText(field('Jean'), 'Pierre');
+      await save(tester);
+
+      expect(
+        find.text('Trop de tentatives. Réessayez dans 15 minutes.'),
+        findsOneWidget,
+      );
     });
   });
 }

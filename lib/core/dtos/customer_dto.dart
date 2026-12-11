@@ -8,10 +8,12 @@ class CustomerDto {
     required this.email,
     required this.firstname,
     required this.lastname,
-    required this.birthDate,
     required this.createdAt,
     required this.updatedAt,
+    this.birthDate,
     this.phone,
+    this.pendingEmail,
+    this.locale,
     this.roles = const [],
     this.addresses = const [],
   });
@@ -21,7 +23,9 @@ class CustomerDto {
   final String firstname;
   final String lastname;
   final String? phone;
-  final DateTime birthDate;
+  final String? pendingEmail;
+  final String? locale;
+  final DateTime? birthDate;
   final List<String> roles;
   final List<AddressDto> addresses;
   final DateTime createdAt;
@@ -35,7 +39,13 @@ class CustomerDto {
       firstname: json['firstname'] as String,
       lastname: json['lastname'] as String,
       phone: json['phone'] as String?,
-      birthDate: JsonHelpers.parseDateTime(json, 'birthDate', 'birth_date'),
+      pendingEmail: json['pendingEmail'] as String?,
+      locale: json['locale'] as String?,
+      birthDate: JsonHelpers.parseDateTimeOrNull(
+        json,
+        'birthDate',
+        'birth_date',
+      ),
       roles:
           (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           [],
@@ -54,7 +64,9 @@ class CustomerDto {
       'firstname': firstname,
       'lastname': lastname,
       'phone': phone,
-      'birthDate': birthDate.toIso8601String(),
+      'pendingEmail': pendingEmail,
+      'locale': locale,
+      'birthDate': birthDate?.toIso8601String(),
       'roles': roles,
       'addresses': addresses.map((e) => e.toJson()).toList(),
       'createdAt': createdAt.toIso8601String(),
@@ -69,6 +81,8 @@ class CustomerDto {
       firstname: firstname,
       lastname: lastname,
       phone: phone,
+      pendingEmail: pendingEmail,
+      locale: locale,
       birthDate: birthDate,
       roles: roles,
       addresses: addresses.map((e) => e.toDomain()).toList(),
@@ -84,6 +98,8 @@ class CustomerDto {
       firstname: customer.firstname,
       lastname: customer.lastname,
       phone: customer.phone,
+      pendingEmail: customer.pendingEmail,
+      locale: customer.locale,
       birthDate: customer.birthDate,
       roles: customer.roles,
       addresses: customer.addresses

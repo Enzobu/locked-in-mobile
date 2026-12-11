@@ -1,17 +1,22 @@
 abstract class ProfileDatasource {
+  /// `GET /api/customers/me`.
   Future<Map<String, dynamic>> getProfile();
 
-  Future<void> changePassword({
+  /// `PATCH /api/customers`: only the fields of [changes] are modified.
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> changes);
+
+  /// `POST /api/customers/me/password`, returns `{token, refreshToken}`.
+  Future<Map<String, dynamic>> changePassword({
     required String currentPassword,
     required String newPassword,
   });
 
-  // TODO: Remplacer customerId par /api/customers/me quand le backend supportera PATCH /me
-  Future<Map<String, dynamic>> updateProfile({
-    required int customerId,
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  });
+  /// `POST /api/customers/me/email/confirm`, returns `{token, refreshToken}`.
+  Future<Map<String, dynamic>> confirmEmailChange(String token);
+
+  /// `DELETE /api/customers/me` with the current password.
+  Future<void> deleteAccount({required String password});
+
+  /// `GET /api/customers/me/export`.
+  Future<Map<String, dynamic>> exportPersonalData();
 }

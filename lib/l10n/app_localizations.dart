@@ -1290,6 +1290,408 @@ abstract class AppLocalizations {
   /// **'Le nouveau mot de passe doit être différent de l\'actuel'**
   String get profileNewPasswordSameAsCurrent;
 
+  /// Aide champ téléphone
+  ///
+  /// In fr, this message translates to:
+  /// **'Format international, ex. +33612345678'**
+  String get profilePhoneHelper;
+
+  /// Explication changement d'email
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour changer d\'adresse, confirmez avec votre mot de passe. Un lien de confirmation sera envoyé à la nouvelle adresse.'**
+  String get profileEmailChangeHint;
+
+  /// Erreur email déjà utilisé (409)
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse email est déjà utilisée'**
+  String get profileEmailTaken;
+
+  /// Snackbar lien de confirmation envoyé
+  ///
+  /// In fr, this message translates to:
+  /// **'Un lien de confirmation a été envoyé à {email}. Votre adresse actuelle reste valable d\'ici là.'**
+  String profileEmailChangePending(String email);
+
+  /// Bandeau changement d'email en attente
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de confirmation : {email}'**
+  String profilePendingEmail(String email);
+
+  /// Bouton annuler changement d'email
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le changement'**
+  String get profilePendingEmailCancel;
+
+  /// Erreur 429 mot de passe
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Réessayez dans 15 minutes.'**
+  String get profileTooManyAttempts;
+
+  /// Erreur réseau profil
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion impossible. Vérifiez votre réseau et réessayez.'**
+  String get profileNetworkError;
+
+  /// Titre écran confirmation email
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation de l\'email'**
+  String get emailChangeConfirmTitle;
+
+  /// Confirmation email en cours
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation de votre nouvelle adresse…'**
+  String get emailChangeConfirming;
+
+  /// Email confirmé
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre adresse email est désormais {email}.'**
+  String emailChangeConfirmed(String email);
+
+  /// Lien de confirmation invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien est invalide, a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis votre profil.'**
+  String get emailChangeInvalidLink;
+
+  /// Adresse prise entre-temps
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette adresse est désormais utilisée par un autre compte. Le changement a été annulé.'**
+  String get emailChangeTaken;
+
+  /// Bouton retour au profil
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour au profil'**
+  String get profileBackToProfile;
+
+  /// Section données et compte
+  ///
+  /// In fr, this message translates to:
+  /// **'Données et compte'**
+  String get profileAccountSection;
+
+  /// Entrée paiements et factures
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiements et factures'**
+  String get profileInvoices;
+
+  /// Entrée export RGPD
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger mes données'**
+  String get profileExportData;
+
+  /// Erreur export RGPD
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de télécharger vos données. Réessayez.'**
+  String get profileExportError;
+
+  /// Entrée suppression de compte
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get profileDeleteAccount;
+
+  /// Avertissement suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est définitive et ne peut pas être annulée.'**
+  String get deleteAccountWarning;
+
+  /// Conséquence 1
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos informations personnelles (nom, email, téléphone, adresses) sont effacées immédiatement.'**
+  String get deleteAccountPersonalData;
+
+  /// Conséquence 2
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos cartes enregistrées sont supprimées chez notre prestataire de paiement.'**
+  String get deleteAccountCards;
+
+  /// Conséquence 3
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos réservations et factures passées sont conservées sans données personnelles, comme l\'exige la loi comptable.'**
+  String get deleteAccountRecords;
+
+  /// Conséquence 4
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous serez déconnecté. Vous pourrez recréer un compte avec la même adresse.'**
+  String get deleteAccountLogout;
+
+  /// Invitation export avant suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez d\'abord télécharger une copie de vos données.'**
+  String get deleteAccountExportHint;
+
+  /// Case à cocher suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Je comprends que la suppression est définitive'**
+  String get deleteAccountAcknowledge;
+
+  /// Bouton suppression définitive
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement'**
+  String get deleteAccountConfirm;
+
+  /// Erreur 409 suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez une réservation en cours ou un paiement en attente. Terminez-la ou annulez-la avant de supprimer votre compte.'**
+  String get deleteAccountOpenReservation;
+
+  /// Erreur 503 suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service de paiement est indisponible. Rien n\'a été supprimé : réessayez dans quelques instants.'**
+  String get deleteAccountUnavailable;
+
+  /// Erreur générique suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de supprimer le compte. Réessayez.'**
+  String get deleteAccountError;
+
+  /// Snackbar compte supprimé
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte a été supprimé.'**
+  String get deleteAccountDone;
+
+  /// Titre écran informations légales
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations légales'**
+  String get legalTitle;
+
+  /// Conditions générales de vente
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions générales de vente'**
+  String get legalTermsOfSale;
+
+  /// Mentions légales
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions légales'**
+  String get legalNotice;
+
+  /// Version d'un document légal
+  ///
+  /// In fr, this message translates to:
+  /// **'Version du {version}'**
+  String legalVersion(String version);
+
+  /// Date d'acceptation
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée le {date}'**
+  String legalAcceptedOn(String date);
+
+  /// Version non acceptée
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle version à accepter'**
+  String get legalNotAccepted;
+
+  /// Bandeau CGU à accepter
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos conditions ont été mises à jour. Acceptez-les pour pouvoir réserver à nouveau.'**
+  String get legalUpdateRequired;
+
+  /// Bouton accepter CGU
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les nouvelles conditions'**
+  String get legalAcceptButton;
+
+  /// Snackbar CGU acceptées
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions acceptées'**
+  String get legalAccepted;
+
+  /// Erreur acceptation CGU
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer votre acceptation. Réessayez.'**
+  String get legalAcceptError;
+
+  /// Erreur ouverture lien
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir ce lien.'**
+  String get legalOpenError;
+
+  /// Introduction support
+  ///
+  /// In fr, this message translates to:
+  /// **'Une question, un souci avec un casier ? Notre équipe vous répond par email, en général sous un jour ouvré.'**
+  String get supportIntro;
+
+  /// Entrée nous écrire
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous écrire'**
+  String get supportContact;
+
+  /// Objet email support
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de support'**
+  String get supportEmailSubject;
+
+  /// Entrée signaler un casier
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un casier bloqué'**
+  String get supportReportLocker;
+
+  /// Sous-titre signaler un casier
+  ///
+  /// In fr, this message translates to:
+  /// **'Le casier ne s\'ouvre pas, un objet est resté coincé…'**
+  String get supportReportLockerSubtitle;
+
+  /// Objet email casier bloqué
+  ///
+  /// In fr, this message translates to:
+  /// **'Casier bloqué'**
+  String get supportReportLockerSubject;
+
+  /// Corps email casier bloqué
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de réservation :\nAdresse de la consigne :\nNuméro du casier :\nDescription du problème :\n'**
+  String get supportReportLockerBody;
+
+  /// Entrée centre d'aide
+  ///
+  /// In fr, this message translates to:
+  /// **'Centre d\'aide'**
+  String get supportHelpCenter;
+
+  /// Pas d'app mail
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune application de messagerie disponible. Écrivez-nous à {email}.'**
+  String supportNoMailApp(String email);
+
+  /// Aucune facture
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune facture pour le moment'**
+  String get invoicesEmpty;
+
+  /// Sous-titre aucune facture
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos factures apparaissent ici après chaque paiement.'**
+  String get invoicesEmptySubtitle;
+
+  /// Total payé
+  ///
+  /// In fr, this message translates to:
+  /// **'Total payé'**
+  String get invoicesNetPaid;
+
+  /// Facture de réservation
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation'**
+  String get invoiceBooking;
+
+  /// Facture de dépassement
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépassement'**
+  String get invoiceOvertime;
+
+  /// Avoir
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursement'**
+  String get invoiceCreditNote;
+
+  /// Avoir lié à une facture
+  ///
+  /// In fr, this message translates to:
+  /// **'Avoir sur la facture {number}'**
+  String invoiceCredits(String number);
+
+  /// Date d'émission
+  ///
+  /// In fr, this message translates to:
+  /// **'Émise le {date}'**
+  String invoiceIssuedOn(String date);
+
+  /// Code de réservation facture
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservation {code}'**
+  String invoiceReservation(String code);
+
+  /// Montant HT
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant HT'**
+  String get invoiceExclTax;
+
+  /// Montant TVA
+  ///
+  /// In fr, this message translates to:
+  /// **'TVA ({rate} %)'**
+  String invoiceVat(String rate);
+
+  /// Montant TTC
+  ///
+  /// In fr, this message translates to:
+  /// **'Total TTC'**
+  String get invoiceTotal;
+
+  /// Bouton PDF
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le PDF'**
+  String get invoiceDownload;
+
+  /// Erreur téléchargement facture
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de télécharger la facture. Réessayez.'**
+  String get invoiceDownloadError;
+
+  /// Erreur chargement factures
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos factures.'**
+  String get invoicesLoadError;
+
+  /// Bouton reçus de la réservation
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçus et factures'**
+  String get reservationInvoices;
+
   /// Erreur créneau indisponible (409)
   ///
   /// In fr, this message translates to:

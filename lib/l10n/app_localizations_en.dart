@@ -657,6 +657,246 @@ class AppLocalizationsEn extends AppLocalizations {
       'The new password must be different from the current one';
 
   @override
+  String get profilePhoneHelper => 'International format, e.g. +33612345678';
+
+  @override
+  String get profileEmailChangeHint =>
+      'To change your address, confirm with your password. A confirmation link will be sent to the new address.';
+
+  @override
+  String get profileEmailTaken => 'This email address is already in use';
+
+  @override
+  String profileEmailChangePending(String email) {
+    return 'A confirmation link was sent to $email. Your current address keeps working until then.';
+  }
+
+  @override
+  String profilePendingEmail(String email) {
+    return 'Waiting for confirmation: $email';
+  }
+
+  @override
+  String get profilePendingEmailCancel => 'Cancel the change';
+
+  @override
+  String get profileTooManyAttempts =>
+      'Too many attempts. Try again in 15 minutes.';
+
+  @override
+  String get profileNetworkError =>
+      'Unable to connect. Check your network and try again.';
+
+  @override
+  String get emailChangeConfirmTitle => 'Email confirmation';
+
+  @override
+  String get emailChangeConfirming => 'Confirming your new address…';
+
+  @override
+  String emailChangeConfirmed(String email) {
+    return 'Your email address is now $email.';
+  }
+
+  @override
+  String get emailChangeInvalidLink =>
+      'This link is invalid, expired or already used. Ask for a new one from your profile.';
+
+  @override
+  String get emailChangeTaken =>
+      'This address now belongs to another account. The change was cancelled.';
+
+  @override
+  String get profileBackToProfile => 'Back to profile';
+
+  @override
+  String get profileAccountSection => 'Data and account';
+
+  @override
+  String get profileInvoices => 'Payments and invoices';
+
+  @override
+  String get profileExportData => 'Download my data';
+
+  @override
+  String get profileExportError => 'Unable to download your data. Try again.';
+
+  @override
+  String get profileDeleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountWarning => 'This cannot be undone.';
+
+  @override
+  String get deleteAccountPersonalData =>
+      'Your personal information (name, email, phone, addresses) is erased immediately.';
+
+  @override
+  String get deleteAccountCards =>
+      'Your saved cards are deleted from our payment provider.';
+
+  @override
+  String get deleteAccountRecords =>
+      'Your past bookings and invoices are kept without personal data, as accounting law requires.';
+
+  @override
+  String get deleteAccountLogout =>
+      'You will be logged out. You can create a new account with the same address.';
+
+  @override
+  String get deleteAccountExportHint =>
+      'You can first download a copy of your data.';
+
+  @override
+  String get deleteAccountAcknowledge =>
+      'I understand that deletion is permanent';
+
+  @override
+  String get deleteAccountConfirm => 'Delete permanently';
+
+  @override
+  String get deleteAccountOpenReservation =>
+      'You have an ongoing booking or a pending payment. End or cancel it before deleting your account.';
+
+  @override
+  String get deleteAccountUnavailable =>
+      'The payment service is unavailable. Nothing was deleted: try again in a moment.';
+
+  @override
+  String get deleteAccountError => 'Unable to delete the account. Try again.';
+
+  @override
+  String get deleteAccountDone => 'Your account has been deleted.';
+
+  @override
+  String get legalTitle => 'Legal information';
+
+  @override
+  String get legalTermsOfSale => 'Terms of sale';
+
+  @override
+  String get legalNotice => 'Legal notice';
+
+  @override
+  String legalVersion(String version) {
+    return 'Version of $version';
+  }
+
+  @override
+  String legalAcceptedOn(String date) {
+    return 'Accepted on $date';
+  }
+
+  @override
+  String get legalNotAccepted => 'New version to accept';
+
+  @override
+  String get legalUpdateRequired =>
+      'Our terms have been updated. Accept them to book again.';
+
+  @override
+  String get legalAcceptButton => 'I accept the new terms';
+
+  @override
+  String get legalAccepted => 'Terms accepted';
+
+  @override
+  String get legalAcceptError => 'Unable to save your acceptance. Try again.';
+
+  @override
+  String get legalOpenError => 'Unable to open this link.';
+
+  @override
+  String get supportIntro =>
+      'A question, an issue with a locker? Our team answers by email, usually within one business day.';
+
+  @override
+  String get supportContact => 'Email us';
+
+  @override
+  String get supportEmailSubject => 'Support request';
+
+  @override
+  String get supportReportLocker => 'Report a stuck locker';
+
+  @override
+  String get supportReportLockerSubtitle =>
+      'The locker won\'t open, an item is stuck inside…';
+
+  @override
+  String get supportReportLockerSubject => 'Stuck locker';
+
+  @override
+  String get supportReportLockerBody =>
+      'Booking code:\nLocker bay address:\nLocker number:\nWhat happened:\n';
+
+  @override
+  String get supportHelpCenter => 'Help center';
+
+  @override
+  String supportNoMailApp(String email) {
+    return 'No email app available. Write to us at $email.';
+  }
+
+  @override
+  String get invoicesEmpty => 'No invoices yet';
+
+  @override
+  String get invoicesEmptySubtitle =>
+      'Your invoices appear here after each payment.';
+
+  @override
+  String get invoicesNetPaid => 'Total paid';
+
+  @override
+  String get invoiceBooking => 'Booking';
+
+  @override
+  String get invoiceOvertime => 'Overtime';
+
+  @override
+  String get invoiceCreditNote => 'Refund';
+
+  @override
+  String invoiceCredits(String number) {
+    return 'Credit note on invoice $number';
+  }
+
+  @override
+  String invoiceIssuedOn(String date) {
+    return 'Issued on $date';
+  }
+
+  @override
+  String invoiceReservation(String code) {
+    return 'Booking $code';
+  }
+
+  @override
+  String get invoiceExclTax => 'Amount excl. VAT';
+
+  @override
+  String invoiceVat(String rate) {
+    return 'VAT ($rate%)';
+  }
+
+  @override
+  String get invoiceTotal => 'Total incl. VAT';
+
+  @override
+  String get invoiceDownload => 'Download PDF';
+
+  @override
+  String get invoiceDownloadError =>
+      'Unable to download the invoice. Try again.';
+
+  @override
+  String get invoicesLoadError => 'Unable to load your invoices.';
+
+  @override
+  String get reservationInvoices => 'Receipts and invoices';
+
+  @override
   String get bookingSlotUnavailable =>
       'This slot is no longer available for this locker. Please pick another one.';
 

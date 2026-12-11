@@ -37,28 +37,6 @@ class ApiAuthDatasource implements AuthDatasource {
   }
 
   @override
-  Future<Map<String, dynamic>> updateCustomer({
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) async {
-    final data = <String, dynamic>{
-      'firstname': firstname,
-      'lastname': lastname,
-      'email': email,
-    };
-    if (phone != null) {
-      data['phone'] = phone;
-    }
-    final response = await dioClient.patch<Map<String, dynamic>>(
-      '/api/customers/me',
-      data: data,
-    );
-    return response.data!;
-  }
-
-  @override
   Future<Map<String, dynamic>> getCurrentCustomer() async {
     final response = await dioClient.get<Map<String, dynamic>>(
       '/api/customers/me',
