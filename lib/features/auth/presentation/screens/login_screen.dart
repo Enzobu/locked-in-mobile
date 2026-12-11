@@ -4,10 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/models/auth_failure.dart';
+import '../auth_routes.dart';
+import '../providers/auth_form_providers.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_error_banner.dart';
+import '../widgets/auth_failure_message.dart';
+import '../widgets/auth_info_banner.dart';
+import '../widgets/auth_submit_button.dart';
 import '../widgets/auth_tab_selector.dart';
 import '../widgets/auth_text_field.dart';
+import '../widgets/auth_validators.dart';
+import '../widgets/password_field.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,7 +28,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -32,16 +39,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _onLogin() async {
     if (!_formKey.currentState!.validate()) return;
     await ref
-        .read(authProvider.notifier)
-        .login(_emailController.text.trim(), _passwordController.text);
+        .read(loginFormProvider.notifier)
+        .submit(_emailController.text.trim(), _passwordController.text);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final authState = ref.watch(authProvider);
+    final validators = AuthValidators(l10n);
+    final form = ref.watch(loginFormProvider);
+    final notice = ref.watch(authProvider.select((s) => s.notice));
     final theme = Theme.of(context);
-    final isLoading = authState.status == AuthStatus.loading;
+    final isLoading = form.isSubmitting;
+    final failure = form.failure;
 
     return Scaffold(
       body: SafeArea(
@@ -78,135 +88,100 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           loginLabel: l10n.login,
                           registerLabel: l10n.register,
                           onTabChanged: (index) {
-                            if (index == 1) context.go('/register');
+                            if (index == 1) context.go(AuthRoutes.register);
                           },
                         ),
-                        const SizedBox(height: 32),
-                        Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              AuthTextField(
-                                label: l10n.email,
-                                controller: _emailController,
-                                enabled: !isLoading,
-                                hintText: 'nom@exemple.com',
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                autocorrect: false,
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return l10n.emailRequired;
-                                  }
-                                  final emailRegex = RegExp(
-                                    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                                  );
-                                  if (!emailRegex.hasMatch(value.trim())) {
-                                    return l10n.emailInvalid;
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              AuthTextField(
-                                label: l10n.password,
-                                controller: _passwordController,
-                                enabled: !isLoading,
-                                hintText: '••••••••',
-                                obscureText: _obscurePassword,
-                                textInputAction: TextInputAction.done,
-                                onFieldSubmitted: (_) => _onLogin(),
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscurePassword
-                                        ? LucideIcons.eyeOff
-                                        : LucideIcons.eye,
-                                    size: 20,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _obscurePassword = !_obscurePassword;
-                                    });
-                                  },
-                                ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return l10n.passwordRequired;
-                                  }
-                                  if (value.length < 6) {
-                                    return l10n.passwordTooShort;
-                                  }
-                                  return null;
-                                },
-                              ),
-                              const SizedBox(height: 8),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: () {},
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: const Size(0, 36),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: Text(
-                                    l10n.forgotPassword,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.primary,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (authState.status == AuthStatus.error &&
-                            authState.errorMessage != null) ...[
-                          const SizedBox(height: 8),
-                          AuthErrorBanner(
-                            message: switch (authState.errorMessage) {
-                              'invalidCredentials' => l10n.invalidCredentials,
-                              'tooManyAttempts' => l10n.authTooManyAttempts,
-                              _ => authState.errorMessage!,
-                            },
+                        if (notice == AuthNotice.sessionExpired) ...[
+                          const SizedBox(height: 24),
+                          AuthInfoBanner(
+                            message: l10n.sessionExpired,
+                            icon: LucideIcons.clock,
                           ),
                         ],
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: FilledButton(
-                            onPressed: isLoading ? null : _onLogin,
-                            style: FilledButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28),
-                              ),
-                            ),
-                            child: isLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
+                        const SizedBox(height: 32),
+                        AutofillGroup(
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                AuthTextField(
+                                  label: l10n.email,
+                                  controller: _emailController,
+                                  enabled: !isLoading,
+                                  hintText: 'nom@exemple.com',
+                                  keyboardType: TextInputType.emailAddress,
+                                  textInputAction: TextInputAction.next,
+                                  autocorrect: false,
+                                  autofillHints: const [AutofillHints.email],
+                                  validator: validators.email,
+                                ),
+                                const SizedBox(height: 20),
+                                PasswordField(
+                                  label: l10n.password,
+                                  controller: _passwordController,
+                                  enabled: !isLoading,
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _onLogin(),
+                                  autofillHints: const [AutofillHints.password],
+                                  validator: validators.existingPassword,
+                                ),
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: TextButton(
+                                    key: const Key('forgotPasswordButton'),
+                                    onPressed: isLoading
+                                        ? null
+                                        : () => context.push(
+                                            AuthRoutes.forgotPassword,
+                                          ),
+                                    style: TextButton.styleFrom(
+                                      padding: EdgeInsets.zero,
+                                      minimumSize: const Size(0, 36),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
                                     ),
-                                  )
-                                : Text(
-                                    l10n.login,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
+                                    child: Text(
+                                      l10n.forgotPassword,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: theme.colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ),
+                                ),
+                              ],
+                            ),
                           ),
+                        ),
+                        if (failure != null) ...[
+                          const SizedBox(height: 8),
+                          AuthErrorBanner(
+                            message: authFailureMessage(l10n, failure),
+                          ),
+                          if (failure.kind ==
+                              AuthFailureKind.invalidCredentials) ...[
+                            const SizedBox(height: 8),
+                            _UnverifiedAccountHint(
+                              onResend: () => context.push(
+                                AuthRoutes.checkEmailFor(
+                                  _emailController.text.trim(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                        const SizedBox(height: 24),
+                        AuthSubmitButton(
+                          label: l10n.login,
+                          isLoading: isLoading,
+                          onPressed: _onLogin,
                         ),
                         const Spacer(),
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
+                          padding: const EdgeInsets.only(bottom: 24, top: 16),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -217,7 +192,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 ),
                               ),
                               TextButton(
-                                onPressed: () => context.go('/register'),
+                                onPressed: () =>
+                                    context.go(AuthRoutes.register),
                                 style: TextButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 4,
@@ -246,6 +222,40 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+/// The API refuses an unconfirmed account like a wrong password: suggest
+/// confirming the address.
+class _UnverifiedAccountHint extends StatelessWidget {
+  const _UnverifiedAccountHint({required this.onResend});
+
+  final VoidCallback onResend;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l10n.loginUnverifiedHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const Key('resendVerificationButton'),
+            onPressed: onResend,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: Text(l10n.resendVerificationEmail),
+          ),
+        ),
+      ],
     );
   }
 }
