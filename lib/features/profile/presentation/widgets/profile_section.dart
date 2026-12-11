@@ -12,7 +12,7 @@ class ProfileSection extends StatelessWidget {
 
   final String title;
   final IconData icon;
-  final List<ProfileSectionTile> children;
+  final List<Widget> children;
   final Widget? trailing;
 
   @override

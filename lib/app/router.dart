@@ -12,8 +12,14 @@ import '../features/auth/presentation/screens/splash_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/home/presentation/screens/locker_bay_detail_screen.dart';
 import '../features/map/presentation/screens/map_screen.dart';
+import '../features/profile/presentation/profile_routes.dart';
+import '../features/profile/presentation/screens/confirm_email_change_screen.dart';
+import '../features/profile/presentation/screens/delete_account_screen.dart';
 import '../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../features/profile/presentation/screens/invoices_screen.dart';
+import '../features/profile/presentation/screens/legal_screen.dart';
 import '../features/profile/presentation/screens/profile_screen.dart';
+import '../features/profile/presentation/screens/support_screen.dart';
 import '../features/reservations/presentation/screens/reservation_detail_screen.dart';
 import '../features/reservations/presentation/screens/reservation_flow_screen.dart';
 import '../features/reservations/presentation/screens/reservations_screen.dart';
@@ -49,6 +55,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isOnAuth =
           state.matchedLocation == '/login' ||
           state.matchedLocation == '/register';
+
+      // Legal documents and support stay reachable before login.
+      if (ProfileRoutes.publicPaths.contains(state.matchedLocation)) {
+        return null;
+      }
 
       if (!isAuthenticated && !isOnAuth) return '/login';
       if (isAuthenticated && isOnAuth) return '/home';
@@ -97,10 +108,48 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: '/profile/edit',
+        path: ProfileRoutes.edit,
         pageBuilder: (context, state) => _buildSlideTransitionPage(
           key: state.pageKey,
           child: const EditProfileScreen(),
+        ),
+      ),
+      GoRoute(
+        path: ProfileRoutes.invoices,
+        pageBuilder: (context, state) => _buildSlideTransitionPage(
+          key: state.pageKey,
+          child: InvoicesScreen(
+            reservationId: int.tryParse(
+              state.uri.queryParameters[ProfileRoutes.reservationIdParam] ?? '',
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: ProfileRoutes.deleteAccount,
+        pageBuilder: (context, state) => _buildSlideTransitionPage(
+          key: state.pageKey,
+          child: const DeleteAccountScreen(),
+        ),
+      ),
+      GoRoute(
+        path: ProfileRoutes.legal,
+        pageBuilder: (context, state) => _buildSlideTransitionPage(
+          key: state.pageKey,
+          child: const LegalScreen(),
+        ),
+      ),
+      GoRoute(
+        path: ProfileRoutes.support,
+        pageBuilder: (context, state) => _buildSlideTransitionPage(
+          key: state.pageKey,
+          child: const SupportScreen(),
+        ),
+      ),
+      GoRoute(
+        path: ProfileRoutes.confirmEmailChange,
+        builder: (context, state) => ConfirmEmailChangeScreen(
+          token: state.uri.queryParameters[ProfileRoutes.tokenParam] ?? '',
         ),
       ),
       StatefulShellRoute.indexedStack(
