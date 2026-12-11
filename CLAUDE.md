@@ -85,7 +85,7 @@ Tant que le backend n'est pas prêt, utiliser des données mock JSON basées sur
 - Fichiers de test miroir de la structure lib/ dans test/
 
 ## Commands
-- `flutter run` : lancer l'app
+- `flutter run --dart-define-from-file=config/dev.json` : lancer l'app (aucune config par défaut, voir docs/release.md)
 - `flutter test` : lancer les tests
 - `flutter analyze` : analyser le code
 - `dart format .` : formater le code
