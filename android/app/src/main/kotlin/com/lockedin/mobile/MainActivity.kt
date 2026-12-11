@@ -1,4 +1,4 @@
-package com.example.locked_in_mobile
+package com.lockedin.mobile
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
