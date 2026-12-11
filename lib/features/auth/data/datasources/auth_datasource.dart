@@ -11,12 +11,5 @@ abstract class AuthDatasource {
 
   Future<Map<String, dynamic>> getCurrentCustomer();
 
-  Future<Map<String, dynamic>> updateCustomer({
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  });
-
   Future<void> logout();
 }
