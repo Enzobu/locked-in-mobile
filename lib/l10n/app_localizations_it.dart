@@ -695,4 +695,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String reservationCancelledOn(String date) {
     return 'Annullata il $date';
   }
+
+  @override
+  String get updateRequiredTitle => 'Aggiornamento necessario';
+
+  @override
+  String get updateRequiredMessage =>
+      'Questa versione di Locked\'in non è più supportata. Installa l\'ultima versione per continuare.';
+
+  @override
+  String get updateRequiredAction => 'Aggiorna';
 }

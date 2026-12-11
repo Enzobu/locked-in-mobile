@@ -1,18 +1,30 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../app_info/app_info.dart';
 import 'api_constants.dart';
 import 'api_exception.dart';
+import 'app_version_interceptor.dart';
 import 'jwt_interceptor.dart';
 import 'token_storage.dart';
 
 final dioClientProvider = Provider<DioClient>((ref) {
   final tokenStorage = ref.watch(tokenStorageProvider);
-  return DioClient(tokenStorage: tokenStorage);
+  return DioClient(
+    tokenStorage: tokenStorage,
+    appInfo: ref.watch(appInfoProvider),
+    onUpgradeRequired: () =>
+        ref.read(serverRequiresUpdateProvider.notifier).state = true,
+  );
 });
 
 class DioClient {
-  DioClient({required TokenStorage tokenStorage}) {
+  DioClient({
+    required TokenStorage tokenStorage,
+    AppInfo appInfo = AppInfo.unknown,
+    void Function()? onUpgradeRequired,
+  }) {
     _dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
@@ -25,6 +37,17 @@ class DioClient {
       ),
     );
     _dio.interceptors.add(JwtInterceptor(tokenStorage: tokenStorage));
+    _dio.interceptors.add(
+      AppVersionInterceptor(
+        appInfo: appInfo,
+        onUpgradeRequired: onUpgradeRequired,
+      ),
+    );
+    // Request logs contain passwords and JWTs: debug builds only.
+    if (kDebugMode) _addLogInterceptor();
+  }
+
+  void _addLogInterceptor() {
     _dio.interceptors.add(
       LogInterceptor(
         requestHeader: true,

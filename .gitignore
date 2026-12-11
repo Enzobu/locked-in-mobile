@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Environment configuration (#105): only dev.json and the *.example.json
+# templates are versioned. staging.json and prod.json are kept out of git.
+/config/*.json
+!/config/dev.json
+!/config/*.example.json
+.env
+.env.*
+
+# Release symbols kept for crash symbolication (#107)
+/build/symbols/

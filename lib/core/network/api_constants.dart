@@ -1,16 +1,14 @@
+import '../config/app_config.dart';
+
 class ApiConstants {
   ApiConstants._();
 
-  static const baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://api-lockedin.enzo-palermo.com',
-  );
+  /// Root URL of the API, from `config/<env>.json` (#105). No default value.
+  static String get baseUrl => AppConfig.current.apiBaseUrl;
 
-  static const stripePublishableKey = String.fromEnvironment(
-    'STRIPE_PUBLISHABLE_KEY',
-    defaultValue:
-        'pk_test_51T7FfaRqlzFKHYHmkwJzz5BQ3Ji72OugXdqYzYAETKczgvmzCHA6S3TPAejacdO9NBUIqcfB7aHsH6LjL0762brd002p1Rayje',
-  );
+  /// Stripe publishable key, from `config/<env>.json` (#105).
+  static String get stripePublishableKey =>
+      AppConfig.current.stripePublishableKey;
 
   static const connectTimeout = Duration(seconds: 15);
   static const receiveTimeout = Duration(seconds: 15);

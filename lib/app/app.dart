@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/monitoring/crash_reporting.dart';
+import '../features/app_update/presentation/widgets/update_gate.dart';
+import '../features/auth/presentation/providers/auth_provider.dart';
 import '../l10n/app_localizations.dart';
 
 import 'locale_provider.dart';
@@ -17,6 +20,12 @@ class LockedInApp extends ConsumerWidget {
 
     final themeMode = ref.watch(themeModeProvider);
 
+    // Crash reports carry the pseudonymous customer id only (#131).
+    ref.listen(
+      authProvider.select((state) => state.customer?.id),
+      (_, customerId) => CrashReporting.setUserId(customerId),
+    );
+
     return MaterialApp.router(
       title: "Locked'in",
       debugShowCheckedModeBanner: false,
@@ -32,6 +41,7 @@ class LockedInApp extends ConsumerWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
+      builder: (context, child) => UpdateGate(child: child ?? const SizedBox()),
     );
   }
 }

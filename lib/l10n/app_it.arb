@@ -301,5 +301,8 @@
   "reservationRefundPending": "In corso",
   "reservationRefundFailed": "Non riuscito",
   "reservationRefundNotApplicable": "Non applicabile",
-  "reservationCancelledOn": "Annullata il {date}"
+  "reservationCancelledOn": "Annullata il {date}",
+  "updateRequiredTitle": "Aggiornamento necessario",
+  "updateRequiredMessage": "Questa versione di Locked'in non è più supportata. Installa l'ultima versione per continuare.",
+  "updateRequiredAction": "Aggiorna"
 }

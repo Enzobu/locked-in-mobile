@@ -1,13 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_stripe/flutter_stripe.dart';
+import 'app/bootstrap.dart';
 
-import 'app/app.dart';
-import 'core/network/api_constants.dart';
-
-void main() {
-  WidgetsFlutterBinding.ensureInitialized();
-  Stripe.publishableKey = ApiConstants.stripePublishableKey;
-  Stripe.urlScheme = 'lockedin';
-  runApp(const ProviderScope(child: LockedInApp()));
-}
+/// Run with a configuration file, e.g.
+/// `flutter run --dart-define-from-file=config/dev.json` (see README.md).
+Future<void> main() => bootstrap();
