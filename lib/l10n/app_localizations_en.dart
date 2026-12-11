@@ -69,7 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordRequired => 'Password is required';
 
   @override
-  String get passwordTooShort => 'Password must be at least 6 characters';
+  String get passwordTooShort => 'Password must be at least 8 characters';
 
   @override
   String get loginTitle => 'Book your lockers with ease';
@@ -163,6 +163,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidCredentials => 'Invalid email or password';
+
+  @override
+  String get passwordPolicyHint =>
+      'At least 8 characters. An easy-to-remember phrase works best.';
+
+  @override
+  String get sessionExpired => 'Your session has expired. Please log in again.';
+
+  @override
+  String get loginUnverifiedHint =>
+      'Just created your account? Confirm your address first with the link we emailed you.';
+
+  @override
+  String get resendVerificationEmail => 'Resend the confirmation email';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot your password';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter the address of your account: we will send you a link to choose a new password.';
+
+  @override
+  String get sendResetLink => 'Send the link';
+
+  @override
+  String get resetLinkSentTitle => 'Check your inbox';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return 'If $email has an account, a link to choose a new password has just been sent to it. It is valid for 1 hour.';
+  }
+
+  @override
+  String get backToLogin => 'Back to login';
+
+  @override
+  String get resendLink => 'Resend the link';
+
+  @override
+  String resendLinkIn(int seconds) {
+    return 'Resend the link in $seconds s';
+  }
+
+  @override
+  String get resetPasswordTitle => 'New password';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Choose a new password. You will be logged out of all your devices.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get resetPasswordSubmit => 'Save the password';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Password changed. Log in with the new one.';
+
+  @override
+  String get linkInvalidTitle => 'Invalid or expired link';
+
+  @override
+  String get resetLinkInvalidBody =>
+      'This reset link is no longer valid: it was already used or is more than one hour old. Ask for a new one.';
+
+  @override
+  String get requestNewLink => 'Ask for a new link';
+
+  @override
+  String get checkEmailTitle => 'Confirm your email address';
+
+  @override
+  String checkEmailBody(String email) {
+    return 'We sent a confirmation link to $email. Open it on this phone to activate your account. It is valid for 48 hours.';
+  }
+
+  @override
+  String get checkEmailBodyNoEmail =>
+      'Enter your address to receive a new confirmation link.';
+
+  @override
+  String get checkEmailSpamHint =>
+      'Nothing received? Check your spam folder, then resend the link.';
+
+  @override
+  String get verificationEmailResent =>
+      'If this address awaits confirmation, a new link has just been sent.';
+
+  @override
+  String get verifyingEmail => 'Confirming your address…';
+
+  @override
+  String get emailVerified => 'Address confirmed. Welcome!';
+
+  @override
+  String get verifyLinkInvalidBody =>
+      'This confirmation link is no longer valid: it was already used or is more than 48 hours old. Ask for a new one.';
+
+  @override
+  String get legalAcceptance =>
+      'I accept the terms of service and the terms of sale, and I have read the privacy policy.';
+
+  @override
+  String get legalTermsOfService => 'Terms of service';
+
+  @override
+  String get legalTermsOfSale => 'Terms of sale';
+
+  @override
+  String get legalPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get legalAcceptanceRequired =>
+      'Accept the terms to create your account.';
+
+  @override
+  String get legalDocumentsLoadError => 'The terms could not be loaded.';
+
+  @override
+  String get linkOpenError => 'The link could not be opened.';
+
+  @override
+  String get authNetworkError =>
+      'Cannot connect. Check your network and try again.';
+
+  @override
+  String get authServerError =>
+      'The service is temporarily unavailable. Try again in a moment.';
+
+  @override
+  String get authUnknownError => 'Something went wrong. Try again.';
+
+  @override
+  String get authValidationError => 'Some fields are invalid.';
+
+  @override
+  String get passwordTooLong => 'The password is too long';
 
   @override
   String get homeGreeting => 'Welcome';
