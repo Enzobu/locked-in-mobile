@@ -74,3 +74,14 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
+
+# Upload of the release symbols to Sentry (#131), run by scripts/release.sh
+# when SENTRY_AUTH_TOKEN is set. sentry-cli reads SENTRY_ORG, SENTRY_PROJECT
+# and SENTRY_AUTH_TOKEN from the environment; the paths and the release are
+# passed by the script.
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: false
+  upload_sources: false
+  commits: false
+  ignore_missing: true

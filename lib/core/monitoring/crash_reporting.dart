@@ -17,6 +17,10 @@ import '../config/app_config.dart';
 abstract final class CrashReporting {
   static const _logName = 'locked_in';
 
+  /// Set by scripts/release.sh so that events match the uploaded symbols.
+  static const _release = String.fromEnvironment('SENTRY_RELEASE');
+  static const _dist = String.fromEnvironment('SENTRY_DIST');
+
   /// Installs the global handlers, then starts Sentry (when configured) and
   /// runs [appRunner].
   static Future<void> init({
@@ -36,6 +40,8 @@ abstract final class CrashReporting {
         ..attachScreenshot = false
         ..tracesSampleRate = null
         ..debug = false;
+      if (_release.isNotEmpty) options.release = _release;
+      if (_dist.isNotEmpty) options.dist = _dist;
     }, appRunner: appRunner);
   }
 
