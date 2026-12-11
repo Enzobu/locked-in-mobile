@@ -8,10 +8,10 @@ class CustomerDto {
     required this.email,
     required this.firstname,
     required this.lastname,
-    required this.birthDate,
     required this.createdAt,
     required this.updatedAt,
     this.phone,
+    this.birthDate,
     this.roles = const [],
     this.addresses = const [],
   });
@@ -21,7 +21,7 @@ class CustomerDto {
   final String firstname;
   final String lastname;
   final String? phone;
-  final DateTime birthDate;
+  final DateTime? birthDate;
   final List<String> roles;
   final List<AddressDto> addresses;
   final DateTime createdAt;
@@ -35,7 +35,11 @@ class CustomerDto {
       firstname: json['firstname'] as String,
       lastname: json['lastname'] as String,
       phone: json['phone'] as String?,
-      birthDate: JsonHelpers.parseDateTime(json, 'birthDate', 'birth_date'),
+      birthDate: JsonHelpers.parseDateTimeOrNull(
+        json,
+        'birthDate',
+        'birth_date',
+      ),
       roles:
           (json['roles'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           [],
@@ -54,7 +58,7 @@ class CustomerDto {
       'firstname': firstname,
       'lastname': lastname,
       'phone': phone,
-      'birthDate': birthDate.toIso8601String(),
+      'birthDate': birthDate?.toIso8601String(),
       'roles': roles,
       'addresses': addresses.map((e) => e.toJson()).toList(),
       'createdAt': createdAt.toIso8601String(),

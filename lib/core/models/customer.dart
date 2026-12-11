@@ -6,10 +6,10 @@ class Customer {
     required this.email,
     required this.firstname,
     required this.lastname,
-    required this.birthDate,
     required this.createdAt,
     required this.updatedAt,
     this.phone,
+    this.birthDate,
     this.roles = const [],
     this.addresses = const [],
   });
@@ -19,7 +19,9 @@ class Customer {
   final String firstname;
   final String lastname;
   final String? phone;
-  final DateTime birthDate;
+
+  /// Optional since the API made it so (no age check, GDPR minimisation).
+  final DateTime? birthDate;
   final List<String> roles;
   final List<Address> addresses;
   final DateTime createdAt;

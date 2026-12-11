@@ -225,7 +225,7 @@ abstract class AppLocalizations {
   /// Erreur mot de passe trop court
   ///
   /// In fr, this message translates to:
-  /// **'Le mot de passe doit contenir au moins 6 caractères'**
+  /// **'Le mot de passe doit contenir au moins 8 caractères'**
   String get passwordTooShort;
 
   /// Titre page login
@@ -413,6 +413,246 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Email ou mot de passe incorrect'**
   String get invalidCredentials;
+
+  /// Aide sous le champ mot de passe
+  ///
+  /// In fr, this message translates to:
+  /// **'8 caractères minimum. Une phrase facile à retenir est idéale.'**
+  String get passwordPolicyHint;
+
+  /// Bandeau sur la connexion après expiration de session
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre session a expiré. Reconnectez-vous.'**
+  String get sessionExpired;
+
+  /// Aide après un échec de connexion
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous venez de créer votre compte ? Confirmez d\'abord votre adresse avec le lien reçu par email.'**
+  String get loginUnverifiedHint;
+
+  /// Bouton renvoi du lien de confirmation
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l\'email de confirmation'**
+  String get resendVerificationEmail;
+
+  /// Titre écran mot de passe oublié
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié'**
+  String get forgotPasswordTitle;
+
+  /// Sous-titre écran mot de passe oublié
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez l\'adresse de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.'**
+  String get forgotPasswordSubtitle;
+
+  /// Bouton envoi du lien de réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le lien'**
+  String get sendResetLink;
+
+  /// Titre après envoi du lien de réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre boîte mail'**
+  String get resetLinkSentTitle;
+
+  /// Texte après envoi du lien de réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Si un compte existe pour {email}, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé. Il est valable 1 heure.'**
+  String resetLinkSentBody(String email);
+
+  /// Bouton retour vers la connexion
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
+  String get backToLogin;
+
+  /// Bouton renvoi d'un lien
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le lien'**
+  String get resendLink;
+
+  /// Bouton renvoi d'un lien pendant l'attente
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le lien dans {seconds} s'**
+  String resendLinkIn(int seconds);
+
+  /// Titre écran réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get resetPasswordTitle;
+
+  /// Sous-titre écran réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un nouveau mot de passe. Vous serez déconnecté de tous vos appareils.'**
+  String get resetPasswordSubtitle;
+
+  /// Champ nouveau mot de passe
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPassword;
+
+  /// Bouton validation réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le mot de passe'**
+  String get resetPasswordSubmit;
+
+  /// Message après réinitialisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe modifié. Connectez-vous avec le nouveau.'**
+  String get resetPasswordSuccess;
+
+  /// Titre lien email invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien invalide ou expiré'**
+  String get linkInvalidTitle;
+
+  /// Texte lien de réinitialisation invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien de réinitialisation n\'est plus valable : il a déjà servi ou a plus d\'une heure. Demandez-en un nouveau.'**
+  String get resetLinkInvalidBody;
+
+  /// Bouton nouveau lien
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander un nouveau lien'**
+  String get requestNewLink;
+
+  /// Titre écran vérifiez vos emails
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmez votre adresse email'**
+  String get checkEmailTitle;
+
+  /// Texte écran vérifiez vos emails
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le sur ce téléphone pour activer votre compte. Il est valable 48 heures.'**
+  String checkEmailBody(String email);
+
+  /// Texte écran vérifiez vos emails sans adresse connue
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre adresse pour recevoir un nouveau lien de confirmation.'**
+  String get checkEmailBodyNoEmail;
+
+  /// Aide écran vérifiez vos emails
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien reçu ? Regardez dans les courriers indésirables, puis renvoyez le lien.'**
+  String get checkEmailSpamHint;
+
+  /// Confirmation du renvoi du lien
+  ///
+  /// In fr, this message translates to:
+  /// **'Si cette adresse attend une confirmation, un nouveau lien vient d\'être envoyé.'**
+  String get verificationEmailResent;
+
+  /// Chargement de la vérification email
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation de votre adresse…'**
+  String get verifyingEmail;
+
+  /// Message après confirmation de l'adresse
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse confirmée. Bienvenue !'**
+  String get emailVerified;
+
+  /// Texte lien de confirmation invalide
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien de confirmation n\'est plus valable : il a déjà servi ou a plus de 48 heures. Demandez-en un nouveau.'**
+  String get verifyLinkInvalidBody;
+
+  /// Case à cocher des documents légaux à l'inscription
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'accepte les conditions générales d\'utilisation et de vente, et j\'ai lu la politique de confidentialité.'**
+  String get legalAcceptance;
+
+  /// Lien conditions générales d'utilisation
+  ///
+  /// In fr, this message translates to:
+  /// **'CGU'**
+  String get legalTermsOfService;
+
+  /// Lien conditions générales de vente
+  ///
+  /// In fr, this message translates to:
+  /// **'CGV'**
+  String get legalTermsOfSale;
+
+  /// Lien politique de confidentialité
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get legalPrivacyPolicy;
+
+  /// Erreur case des documents légaux non cochée
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez les conditions pour créer votre compte.'**
+  String get legalAcceptanceRequired;
+
+  /// Erreur chargement des documents légaux
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les conditions d\'utilisation.'**
+  String get legalDocumentsLoadError;
+
+  /// Erreur ouverture d'un lien externe
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir le lien.'**
+  String get linkOpenError;
+
+  /// Erreur réseau des écrans d'auth
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion impossible. Vérifiez votre réseau et réessayez.'**
+  String get authNetworkError;
+
+  /// Erreur serveur des écrans d'auth
+  ///
+  /// In fr, this message translates to:
+  /// **'Le service est momentanément indisponible. Réessayez dans quelques instants.'**
+  String get authServerError;
+
+  /// Erreur inconnue des écrans d'auth
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Réessayez.'**
+  String get authUnknownError;
+
+  /// Erreur de validation sans champ précis
+  ///
+  /// In fr, this message translates to:
+  /// **'Certains champs sont invalides.'**
+  String get authValidationError;
+
+  /// Erreur mot de passe trop long
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mot de passe est trop long'**
+  String get passwordTooLong;
 
   /// Salutation page accueil
   ///

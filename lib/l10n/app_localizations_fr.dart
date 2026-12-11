@@ -70,7 +70,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get passwordTooShort =>
-      'Le mot de passe doit contenir au moins 6 caractères';
+      'Le mot de passe doit contenir au moins 8 caractères';
 
   @override
   String get loginTitle => 'Réservez vos casiers en toute simplicité';
@@ -165,6 +165,147 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invalidCredentials => 'Email ou mot de passe incorrect';
+
+  @override
+  String get passwordPolicyHint =>
+      '8 caractères minimum. Une phrase facile à retenir est idéale.';
+
+  @override
+  String get sessionExpired => 'Votre session a expiré. Reconnectez-vous.';
+
+  @override
+  String get loginUnverifiedHint =>
+      'Vous venez de créer votre compte ? Confirmez d\'abord votre adresse avec le lien reçu par email.';
+
+  @override
+  String get resendVerificationEmail => 'Renvoyer l\'email de confirmation';
+
+  @override
+  String get forgotPasswordTitle => 'Mot de passe oublié';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Saisissez l\'adresse de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.';
+
+  @override
+  String get sendResetLink => 'Envoyer le lien';
+
+  @override
+  String get resetLinkSentTitle => 'Vérifiez votre boîte mail';
+
+  @override
+  String resetLinkSentBody(String email) {
+    return 'Si un compte existe pour $email, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé. Il est valable 1 heure.';
+  }
+
+  @override
+  String get backToLogin => 'Retour à la connexion';
+
+  @override
+  String get resendLink => 'Renvoyer le lien';
+
+  @override
+  String resendLinkIn(int seconds) {
+    return 'Renvoyer le lien dans $seconds s';
+  }
+
+  @override
+  String get resetPasswordTitle => 'Nouveau mot de passe';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'Choisissez un nouveau mot de passe. Vous serez déconnecté de tous vos appareils.';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get resetPasswordSubmit => 'Enregistrer le mot de passe';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Mot de passe modifié. Connectez-vous avec le nouveau.';
+
+  @override
+  String get linkInvalidTitle => 'Lien invalide ou expiré';
+
+  @override
+  String get resetLinkInvalidBody =>
+      'Ce lien de réinitialisation n\'est plus valable : il a déjà servi ou a plus d\'une heure. Demandez-en un nouveau.';
+
+  @override
+  String get requestNewLink => 'Demander un nouveau lien';
+
+  @override
+  String get checkEmailTitle => 'Confirmez votre adresse email';
+
+  @override
+  String checkEmailBody(String email) {
+    return 'Nous avons envoyé un lien de confirmation à $email. Ouvrez-le sur ce téléphone pour activer votre compte. Il est valable 48 heures.';
+  }
+
+  @override
+  String get checkEmailBodyNoEmail =>
+      'Saisissez votre adresse pour recevoir un nouveau lien de confirmation.';
+
+  @override
+  String get checkEmailSpamHint =>
+      'Rien reçu ? Regardez dans les courriers indésirables, puis renvoyez le lien.';
+
+  @override
+  String get verificationEmailResent =>
+      'Si cette adresse attend une confirmation, un nouveau lien vient d\'être envoyé.';
+
+  @override
+  String get verifyingEmail => 'Confirmation de votre adresse…';
+
+  @override
+  String get emailVerified => 'Adresse confirmée. Bienvenue !';
+
+  @override
+  String get verifyLinkInvalidBody =>
+      'Ce lien de confirmation n\'est plus valable : il a déjà servi ou a plus de 48 heures. Demandez-en un nouveau.';
+
+  @override
+  String get legalAcceptance =>
+      'J\'accepte les conditions générales d\'utilisation et de vente, et j\'ai lu la politique de confidentialité.';
+
+  @override
+  String get legalTermsOfService => 'CGU';
+
+  @override
+  String get legalTermsOfSale => 'CGV';
+
+  @override
+  String get legalPrivacyPolicy => 'Confidentialité';
+
+  @override
+  String get legalAcceptanceRequired =>
+      'Acceptez les conditions pour créer votre compte.';
+
+  @override
+  String get legalDocumentsLoadError =>
+      'Impossible de charger les conditions d\'utilisation.';
+
+  @override
+  String get linkOpenError => 'Impossible d\'ouvrir le lien.';
+
+  @override
+  String get authNetworkError =>
+      'Connexion impossible. Vérifiez votre réseau et réessayez.';
+
+  @override
+  String get authServerError =>
+      'Le service est momentanément indisponible. Réessayez dans quelques instants.';
+
+  @override
+  String get authUnknownError => 'Une erreur est survenue. Réessayez.';
+
+  @override
+  String get authValidationError => 'Certains champs sont invalides.';
+
+  @override
+  String get passwordTooLong => 'Le mot de passe est trop long';
 
   @override
   String get homeGreeting => 'Bienvenue';

@@ -88,4 +88,74 @@ void main() {
       expect(exception.message, 'Request cancelled');
     });
   });
+
+  group('ApiException - API contract', () {
+    DioException badResponse(
+      int status,
+      Object? data, {
+      Map<String, List<String>> headers = const {},
+    }) {
+      final options = RequestOptions(path: '/test');
+      return DioException(
+        type: DioExceptionType.badResponse,
+        requestOptions: options,
+        response: Response(
+          requestOptions: options,
+          statusCode: status,
+          data: data,
+          headers: Headers.fromMap(headers),
+        ),
+      );
+    }
+
+    test('parses the violations of a 422', () {
+      final exception = ApiException.fromDioException(
+        badResponse(422, {
+          'detail': 'email: invalid',
+          'violations': [
+            {'propertyPath': 'email', 'message': 'invalid', 'code': 'c1'},
+            {'propertyPath': 'password', 'message': 'too short'},
+          ],
+        }),
+      );
+
+      expect(exception.isUnprocessable, isTrue);
+      expect(exception.message, 'email: invalid');
+      expect(exception.violations, const [
+        ApiViolation(propertyPath: 'email', message: 'invalid', code: 'c1'),
+        ApiViolation(propertyPath: 'password', message: 'too short'),
+      ]);
+    });
+
+    test('has no violations outside a 422', () {
+      expect(const ApiException(message: 'x').violations, isEmpty);
+    });
+
+    test('reads Retry-After of a 429', () {
+      final exception = ApiException.fromDioException(
+        badResponse(
+          429,
+          {'detail': 'slow down'},
+          headers: {
+            'retry-after': ['120'],
+          },
+        ),
+      );
+
+      expect(exception.isTooManyRequests, isTrue);
+      expect(exception.retryAfter, const Duration(seconds: 120));
+    });
+
+    test('flags network errors', () {
+      final exception = ApiException.fromDioException(
+        DioException.connectionError(
+          requestOptions: RequestOptions(path: '/x'),
+          reason: 'offline',
+        ),
+      );
+
+      expect(exception.isNetworkError, isTrue);
+      expect(exception.statusCode, isNull);
+    });
+  });
 }

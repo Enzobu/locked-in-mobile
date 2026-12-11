@@ -1,84 +1,204 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:locked_in_mobile/core/network/api_constants.dart';
 import 'package:locked_in_mobile/core/network/jwt_interceptor.dart';
+import 'package:locked_in_mobile/core/network/token_refresher.dart';
 import 'package:locked_in_mobile/core/network/token_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_http_adapter.dart';
+
+const _protected = '/api/reservations';
+
+Future<Object?> _errorOf(Future<Object?> call) async {
+  try {
+    await call;
+    return null;
+  } on Object catch (e) {
+    return e;
+  }
+}
+
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+  late TokenStorage storage;
+  late FakeHttpAdapter api;
+  late FakeHttpAdapter refreshApi;
+  late Dio dio;
+  late int expiredCalls;
 
-  late TokenStorage tokenStorage;
+  /// Accepts only `Bearer <validToken>` on the protected route.
+  String validToken = 'jwt-2';
 
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    tokenStorage = TokenStorage();
+    storage = TokenStorage(store: InMemoryKeyValueStore());
+    await storage.saveTokens(accessToken: 'jwt-1', refreshToken: 'refresh-1');
+    expiredCalls = 0;
+    validToken = 'jwt-2';
+
+    api = FakeHttpAdapter((options) {
+      final auth = options.headers['Authorization'];
+      if (options.path == ApiConstants.login) {
+        return jsonResponse({'code': 401}, status: 401);
+      }
+      if (auth != 'Bearer $validToken') {
+        return jsonResponse({'code': 401}, status: 401);
+      }
+      return jsonResponse({'ok': true});
+    });
+    refreshApi = FakeHttpAdapter(
+      (options) =>
+          jsonResponse({'token': 'jwt-2', 'refreshToken': 'refresh-2'}),
+    );
+
+    final refreshDio = Dio()..httpClientAdapter = refreshApi;
+    dio = Dio()..httpClientAdapter = api;
+    dio.interceptors.add(
+      JwtInterceptor(
+        tokenStorage: storage,
+        retryDio: dio,
+        refresher: TokenRefresher(dio: refreshDio),
+        onSessionExpired: () => expiredCalls++,
+      ),
+    );
   });
 
-  group('JwtInterceptor', () {
-    test('adds Authorization header when token exists', () async {
-      await tokenStorage.saveTokens(accessToken: 'test-token-123');
+  group('JwtInterceptor - request', () {
+    test('adds the JWT to authenticated requests', () async {
+      validToken = 'jwt-1';
 
-      final interceptor = JwtInterceptor(tokenStorage: tokenStorage);
-      final options = RequestOptions(path: '/test');
+      await dio.get<dynamic>(_protected);
 
-      await interceptor.onRequest(options, RequestInterceptorHandler());
-
-      expect(options.headers['Authorization'], 'Bearer test-token-123');
+      expect(api.requests.single.headers['Authorization'], 'Bearer jwt-1');
     });
 
-    test('does not add header when no token', () async {
-      final interceptor = JwtInterceptor(tokenStorage: tokenStorage);
-      final options = RequestOptions(path: '/test');
+    test('never sends the JWT to public auth endpoints', () async {
+      await expectLater(
+        dio.post<dynamic>(ApiConstants.login, data: {}),
+        throwsA(isA<DioException>()),
+      );
 
-      await interceptor.onRequest(options, RequestInterceptorHandler());
-
-      expect(options.headers['Authorization'], isNull);
+      expect(api.requests.single.headers['Authorization'], isNull);
     });
 
-    test('clears tokens on 401 response', () async {
-      await tokenStorage.saveTokens(accessToken: 'expired-token');
-      expect(await tokenStorage.hasTokens(), isTrue);
+    test('sends no header without a session', () async {
+      await storage.clearTokens();
 
-      final interceptor = JwtInterceptor(tokenStorage: tokenStorage);
-      final error = DioException(
-        response: Response(
-          statusCode: 401,
-          requestOptions: RequestOptions(path: '/test'),
-        ),
-        requestOptions: RequestOptions(path: '/test'),
+      await expectLater(
+        dio.get<dynamic>(_protected),
+        throwsA(isA<DioException>()),
       );
 
-      // ErrorInterceptorHandler.next propagates the error, wrap in zone
-      runZonedGuarded(
-        () => interceptor.onError(error, ErrorInterceptorHandler()),
-        (_, _) {},
-      );
+      expect(api.requests.single.headers['Authorization'], isNull);
+      expect(refreshApi.requests, isEmpty);
+    });
+  });
 
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(await tokenStorage.hasTokens(), isFalse);
+  group('JwtInterceptor - refresh on 401', () {
+    test('refreshes, stores the rotated tokens and replays', () async {
+      final response = await dio.get<dynamic>(_protected);
+
+      expect(response.statusCode, 200);
+      expect(refreshApi.requests.single.data, {'refreshToken': 'refresh-1'});
+      expect(api.requests.last.headers['Authorization'], 'Bearer jwt-2');
+      expect(await storage.getAccessToken(), 'jwt-2');
+      expect(await storage.getRefreshToken(), 'refresh-2');
+      expect(expiredCalls, 0);
     });
 
-    test('does not clear tokens on non-401 error', () async {
-      await tokenStorage.saveTokens(accessToken: 'valid-token');
+    test('concurrent 401s share a single refresh', () async {
+      final responses = await Future.wait([
+        dio.get<dynamic>(_protected),
+        dio.get<dynamic>(_protected),
+        dio.get<dynamic>(_protected),
+      ]);
 
-      final interceptor = JwtInterceptor(tokenStorage: tokenStorage);
-      final error = DioException(
-        response: Response(
-          statusCode: 500,
-          requestOptions: RequestOptions(path: '/test'),
-        ),
-        requestOptions: RequestOptions(path: '/test'),
+      expect(responses.map((r) => r.statusCode), [200, 200, 200]);
+      expect(refreshApi.requests, hasLength(1));
+    });
+
+    test('a refused refresh token ends the session once', () async {
+      refreshApi.handler = (_) => jsonResponse({'detail': 'no'}, status: 401);
+
+      final results = await Future.wait([
+        _errorOf(dio.get<dynamic>(_protected)),
+        _errorOf(dio.get<dynamic>(_protected)),
+      ]);
+
+      for (final error in results) {
+        expect((error as DioException).response?.statusCode, 401);
+      }
+      expect(await storage.hasTokens(), isFalse);
+      expect(await storage.getRefreshToken(), isNull);
+      expect(expiredCalls, 1);
+    });
+
+    test('a refused fresh JWT ends the session', () async {
+      validToken = 'never';
+
+      await expectLater(
+        dio.get<dynamic>(_protected),
+        throwsA(isA<DioException>()),
       );
 
-      runZonedGuarded(
-        () => interceptor.onError(error, ErrorInterceptorHandler()),
-        (_, _) {},
+      expect(refreshApi.requests, hasLength(1));
+      expect(await storage.hasTokens(), isFalse);
+      expect(expiredCalls, 1);
+    });
+
+    test('offline while refreshing keeps the session', () async {
+      refreshApi.handler = throwOffline;
+
+      final error = await _errorOf(dio.get<dynamic>(_protected));
+
+      expect((error! as DioException).type, DioExceptionType.connectionError);
+      expect(await storage.getAccessToken(), 'jwt-1');
+      expect(await storage.getRefreshToken(), 'refresh-1');
+      expect(expiredCalls, 0);
+    });
+
+    test('no refresh token ends the session', () async {
+      await storage.clearTokens();
+      await storage.saveTokens(accessToken: 'jwt-1');
+
+      await expectLater(
+        dio.get<dynamic>(_protected),
+        throwsA(isA<DioException>()),
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      expect(await tokenStorage.hasTokens(), isTrue);
+      expect(refreshApi.requests, isEmpty);
+      expect(expiredCalls, 1);
+    });
+
+    test('a 401 of a public endpoint is left untouched', () async {
+      await expectLater(
+        dio.post<dynamic>(ApiConstants.login, data: {}),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(refreshApi.requests, isEmpty);
+      expect(await storage.hasTokens(), isTrue);
+    });
+
+    test('other errors are left untouched', () async {
+      api.handler = (_) => jsonResponse({'detail': 'boom'}, status: 500);
+
+      await expectLater(
+        dio.get<dynamic>(_protected),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(refreshApi.requests, isEmpty);
+      expect(await storage.hasTokens(), isTrue);
+    });
+  });
+
+  group('JwtInterceptor.isPublicPath', () {
+    test('matches the auth endpoints, with or without a query', () {
+      expect(JwtInterceptor.isPublicPath(ApiConstants.tokenRefresh), isTrue);
+      expect(JwtInterceptor.isPublicPath('/api/login?x=1'), isTrue);
+      expect(JwtInterceptor.isPublicPath(_protected), isFalse);
+      expect(JwtInterceptor.isPublicPath('/api/customers/me'), isFalse);
     });
   });
 }
