@@ -46,6 +46,12 @@ ipa: ## Release IPA for $(ENV), for App Store Connect (macOS only)
 ios-check: ## Compile iOS in release without signing (macOS only)
 	$(FLUTTER) build ios --release --no-codesign --dart-define-from-file=$(CONFIG)
 
-docker-check: ## `make check` inside the Flutter image of the CI (no local Flutter needed)
+# The image has no make: the checks are spelled out. It runs as root (the SDK
+# is not writable otherwise), so the files are given back to the user after.
+docker-check: ## Same checks inside the Flutter image of the CI (no local Flutter needed)
 	docker run --rm -v "$(CURDIR)":/app -w /app $(FLUTTER_IMAGE) sh -c \
-	  'git config --global --add safe.directory "*"; make check; rc=$$?; chown -R $(shell id -u):$(shell id -g) /app; exit $$rc'
+	  'git config --global --add safe.directory "*"; \
+	  flutter pub get && flutter gen-l10n && flutter analyze && \
+	  dart format --set-exit-if-changed . && flutter test && \
+	  dart run tool/check_config.dart config/dev.json; \
+	  rc=$$?; chown -R $(shell id -u):$(shell id -g) /app; exit $$rc'
