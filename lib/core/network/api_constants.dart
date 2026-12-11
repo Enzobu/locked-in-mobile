@@ -15,6 +15,30 @@ class ApiConstants {
   static const connectTimeout = Duration(seconds: 15);
   static const receiveTimeout = Duration(seconds: 15);
 
+  // Auth endpoints (public: no Authorization header, a 401 is never a
+  // session expiry).
+  static const login = '/api/login';
+  static const register = '/api/register';
+  static const registerVerify = '/api/register/verify';
+  static const registerResendVerification = '/api/register/resend-verification';
+  static const passwordForgot = '/api/password/forgot';
+  static const passwordReset = '/api/password/reset';
+  static const tokenRefresh = '/api/token/refresh';
+  static const logout = '/api/logout';
+  static const legalDocuments = '/api/legal/documents';
+
+  static const publicPaths = {
+    login,
+    register,
+    registerVerify,
+    registerResendVerification,
+    passwordForgot,
+    passwordReset,
+    tokenRefresh,
+    logout,
+    legalDocuments,
+  };
+
   // Endpoints
   static const reservations = '/api/reservations';
   static String reservationById(int id) => '/api/reservations/$id';
