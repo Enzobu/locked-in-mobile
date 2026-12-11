@@ -13,6 +13,10 @@ class AuthTextField extends StatelessWidget {
     this.suffixIcon,
     this.validator,
     this.onFieldSubmitted,
+    this.onChanged,
+    this.errorText,
+    this.helperText,
+    this.autofillHints,
     super.key,
   });
 
@@ -27,6 +31,12 @@ class AuthTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onFieldSubmitted;
+  final ValueChanged<String>? onChanged;
+
+  /// Error of the server, shown instead of the validator's.
+  final String? errorText;
+  final String? helperText;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +61,14 @@ class AuthTextField extends StatelessWidget {
           textInputAction: textInputAction,
           autocorrect: autocorrect,
           onFieldSubmitted: onFieldSubmitted,
+          onChanged: onChanged,
+          forceErrorText: errorText,
+          autofillHints: autofillHints,
           decoration: InputDecoration(
             hintText: hintText,
+            helperText: helperText,
+            helperMaxLines: 2,
+            errorMaxLines: 3,
             hintStyle: TextStyle(
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
