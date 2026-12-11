@@ -65,5 +65,30 @@ void main() {
       expect(restored.id, dto.id);
       expect(restored.email, dto.email);
     });
+
+    test('reads the backend profile fields and tolerates no birth date', () {
+      final dto = CustomerDto.fromJson({
+        'id': 2,
+        'email': 'jean@example.com',
+        'pendingEmail': 'new@example.com',
+        'firstname': 'Jean',
+        'lastname': 'Dupont',
+        'birthDate': null,
+        'phone': '+33612345678',
+        'locale': 'de',
+        'roles': ['ROLE_CUSTOMER'],
+        'addresses': <dynamic>[],
+        'createdAt': '2026-01-01T00:00:00+00:00',
+        'updatedAt': '2026-01-02T00:00:00+00:00',
+      });
+
+      final customer = dto.toDomain();
+      expect(customer.birthDate, isNull);
+      expect(customer.pendingEmail, 'new@example.com');
+      expect(customer.hasPendingEmail, isTrue);
+      expect(customer.locale, 'de');
+      expect(customer.phone, '+33612345678');
+      expect(CustomerDto.fromDomain(customer).toJson()['birthDate'], isNull);
+    });
   });
 }
