@@ -1,0 +1,106 @@
+# Manual release build (#107): Actions > Release > Run workflow.
+# Never triggered by a push (team decision). It runs scripts/release.sh, the
+# same script as a local release, and keeps the artifacts and the symbols.
+#
+# Secrets and variables, per GitHub environment (staging, prod), are listed
+# in docs/release.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, prod]
+        default: staging
+      build_ios:
+        description: Also compile iOS (unsigned, compilation check only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android App Bundle
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: 3.41.3
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+
+      - name: Write the configuration and the upload key
+        env:
+          APP_CONFIG_JSON: ${{ secrets.APP_CONFIG_JSON }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          printf '%s' "$APP_CONFIG_JSON" > "config/$ENVIRONMENT.json"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          cat > android/key.properties <<PROPS
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=../upload-keystore.jks
+          PROPS
+
+      - name: Build
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+        run: scripts/release.sh appbundle "${{ inputs.environment }}"
+
+      - name: Remove the secrets from the runner
+        if: always()
+        run: rm -f android/key.properties android/upload-keystore.jks config/staging.json config/prod.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-${{ inputs.environment }}-${{ github.run_number }}
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/symbols/
+          retention-days: 90
+          if-no-files-found: error
+
+  ios:
+    name: iOS compilation (unsigned)
+    if: inputs.build_ios
+    runs-on: macos-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: 3.41.3
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - name: Write the configuration
+        env:
+          APP_CONFIG_JSON: ${{ secrets.APP_CONFIG_JSON }}
+        run: |
+          printf '%s' "$APP_CONFIG_JSON" > "config/${{ inputs.environment }}.json"
+          dart run tool/check_config.dart "config/${{ inputs.environment }}.json"
+      - run: >-
+          flutter build ios --release --no-codesign
+          --dart-define-from-file=config/${{ inputs.environment }}.json
