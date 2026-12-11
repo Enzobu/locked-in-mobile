@@ -1,22 +1,29 @@
+/// Raw calls of the auth API. Throws `ApiException`.
 abstract class AuthDatasource {
+  /// `{token, refreshToken}`.
   Future<Map<String, dynamic>> login(String email, String password);
 
-  Future<Map<String, dynamic>> register({
+  Future<void> register({
     required String email,
     required String password,
     required String firstname,
     required String lastname,
-    required String birthDate,
+    required Map<String, String> acceptedLegalVersions,
   });
+
+  /// `{token, refreshToken}`.
+  Future<Map<String, dynamic>> verifyEmail(String token);
+
+  Future<void> resendVerificationEmail(String email);
+
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> resetPassword({required String token, required String password});
 
   Future<Map<String, dynamic>> getCurrentCustomer();
 
-  Future<Map<String, dynamic>> updateCustomer({
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  });
+  Future<List<Map<String, dynamic>>> getLegalDocuments();
 
-  Future<void> logout();
+  /// Revokes the refresh token on the server.
+  Future<void> logout(String refreshToken);
 }

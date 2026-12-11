@@ -1,73 +1,117 @@
+import 'package:dio/dio.dart';
+
+import '../../../../core/network/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import 'auth_datasource.dart';
 
 class ApiAuthDatasource implements AuthDatasource {
-  const ApiAuthDatasource({required this.dioClient});
+  const ApiAuthDatasource({required this.dioClient, this.languageCode});
 
   final DioClient dioClient;
+
+  /// Language of the app: validation messages and emails are sent in it.
+  final String Function()? languageCode;
+
+  Options? get _localized {
+    final code = languageCode?.call();
+    return code == null ? null : Options(headers: {'Accept-Language': code});
+  }
 
   @override
   Future<Map<String, dynamic>> login(String email, String password) async {
     final response = await dioClient.post<Map<String, dynamic>>(
-      '/api/login',
+      ApiConstants.login,
       data: {'email': email, 'password': password},
     );
-    return response.data!;
+    return response.data ?? const {};
   }
 
   @override
-  Future<Map<String, dynamic>> register({
+  Future<void> register({
     required String email,
     required String password,
     required String firstname,
     required String lastname,
-    required String birthDate,
+    required Map<String, String> acceptedLegalVersions,
   }) async {
-    final response = await dioClient.post<Map<String, dynamic>>(
-      '/api/register',
+    final locale = languageCode?.call();
+    await dioClient.post<dynamic>(
+      ApiConstants.register,
       data: {
         'email': email,
         'password': password,
         'firstname': firstname,
         'lastname': lastname,
-        'birthDate': birthDate,
+        'acceptedLegalVersions': acceptedLegalVersions,
+        'locale': ?locale,
       },
+      options: _localized,
     );
-    return response.data!;
   }
 
   @override
-  Future<Map<String, dynamic>> updateCustomer({
-    required String firstname,
-    required String lastname,
-    required String email,
-    String? phone,
-  }) async {
-    final data = <String, dynamic>{
-      'firstname': firstname,
-      'lastname': lastname,
-      'email': email,
-    };
-    if (phone != null) {
-      data['phone'] = phone;
-    }
-    final response = await dioClient.patch<Map<String, dynamic>>(
-      '/api/customers/me',
-      data: data,
+  Future<Map<String, dynamic>> verifyEmail(String token) async {
+    final response = await dioClient.post<Map<String, dynamic>>(
+      ApiConstants.registerVerify,
+      data: {'token': token},
+      options: _localized,
     );
-    return response.data!;
+    return response.data ?? const {};
+  }
+
+  @override
+  Future<void> resendVerificationEmail(String email) async {
+    await dioClient.post<dynamic>(
+      ApiConstants.registerResendVerification,
+      data: {'email': email},
+      options: _localized,
+    );
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    await dioClient.post<dynamic>(
+      ApiConstants.passwordForgot,
+      data: {'email': email},
+      options: _localized,
+    );
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String password,
+  }) async {
+    await dioClient.post<dynamic>(
+      ApiConstants.passwordReset,
+      data: {'token': token, 'password': password},
+      options: _localized,
+    );
   }
 
   @override
   Future<Map<String, dynamic>> getCurrentCustomer() async {
     final response = await dioClient.get<Map<String, dynamic>>(
-      '/api/customers/me',
+      ApiConstants.customerMe,
     );
     return response.data!;
   }
 
   @override
-  Future<void> logout() async {
-    // JWT is stateless, just clear token client-side
+  Future<List<Map<String, dynamic>>> getLegalDocuments() async {
+    final response = await dioClient.get<List<dynamic>>(
+      ApiConstants.legalDocuments,
+    );
+    return (response.data ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .toList();
+  }
+
+  @override
+  Future<void> logout(String refreshToken) async {
+    await dioClient.post<dynamic>(
+      ApiConstants.logout,
+      data: {'refreshToken': refreshToken},
+    );
   }
 }
