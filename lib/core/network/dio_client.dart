@@ -83,9 +83,25 @@ class DioClient {
     }
   }
 
-  Future<Response<T>> delete<T>(String path) async {
+  /// Downloads a binary document (e.g. an invoice PDF).
+  Future<List<int>> getBytes(String path, {String accept = '*/*'}) async {
     try {
-      return await _dio.delete<T>(path);
+      final response = await _dio.get<List<int>>(
+        path,
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': accept},
+        ),
+      );
+      return response.data ?? const [];
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  Future<Response<T>> delete<T>(String path, {dynamic data}) async {
+    try {
+      return await _dio.delete<T>(path, data: data);
     } on DioException catch (e) {
       throw ApiException.fromDioException(e);
     }
