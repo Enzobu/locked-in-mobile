@@ -5,10 +5,15 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../core/models/locker.dart';
 import '../core/models/reservation.dart';
+import '../features/auth/presentation/auth_routes.dart';
 import '../features/auth/presentation/providers/auth_provider.dart';
+import '../features/auth/presentation/screens/check_email_screen.dart';
+import '../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
+import '../features/auth/presentation/screens/reset_password_screen.dart';
 import '../features/auth/presentation/screens/splash_screen.dart';
+import '../features/auth/presentation/screens/verify_email_screen.dart';
 import '../features/home/presentation/screens/home_screen.dart';
 import '../features/home/presentation/screens/locker_bay_detail_screen.dart';
 import '../features/map/presentation/screens/map_screen.dart';
@@ -18,6 +23,7 @@ import '../features/reservations/presentation/screens/reservation_detail_screen.
 import '../features/reservations/presentation/screens/reservation_flow_screen.dart';
 import '../features/reservations/presentation/screens/reservations_screen.dart';
 import '../l10n/app_localizations.dart';
+import 'session_scope.dart';
 
 class _AuthChangeNotifier extends ChangeNotifier {
   _AuthChangeNotifier(Ref ref) {
@@ -30,41 +36,71 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: '/',
+    // After a session ended, the launch link (an emailed one) is stale.
+    overridePlatformDefaultLocation: ref.read(sessionRestartedProvider),
     refreshListenable: authChangeNotifier,
     redirect: (context, state) {
-      final authState = ref.read(authProvider);
-      final isAuthenticated = authState.status == AuthStatus.authenticated;
-      final isOnSplash = state.matchedLocation == '/';
+      final location = state.matchedLocation;
+      // Emailed links work whatever the session, even while it is checked.
+      if (AuthRoutes.fromEmailLink.contains(location)) return null;
 
-      if (authState.status == AuthStatus.initial ||
-          authState.status == AuthStatus.loading) {
-        if (isOnSplash) return null;
-        return '/';
-      }
+      final status = ref.read(authProvider).status;
+      final isOnSplash = location == '/';
+      if (status == AuthStatus.initial) return isOnSplash ? null : '/';
 
-      if (isOnSplash) {
-        return isAuthenticated ? '/home' : '/login';
-      }
+      final isAuthenticated = status == AuthStatus.authenticated;
+      if (isOnSplash) return isAuthenticated ? '/home' : AuthRoutes.login;
 
-      final isOnAuth =
-          state.matchedLocation == '/login' ||
-          state.matchedLocation == '/register';
-
-      if (!isAuthenticated && !isOnAuth) return '/login';
+      final isOnAuth = AuthRoutes.guestOnly.contains(location);
+      if (!isAuthenticated && !isOnAuth) return AuthRoutes.login;
       if (isAuthenticated && isOnAuth) return '/home';
       return null;
     },
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
       GoRoute(
-        path: '/login',
+        path: AuthRoutes.login,
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: LoginScreen()),
       ),
       GoRoute(
-        path: '/register',
+        path: AuthRoutes.register,
         pageBuilder: (context, state) =>
             const NoTransitionPage(child: RegisterScreen()),
+      ),
+      GoRoute(
+        path: AuthRoutes.forgotPassword,
+        pageBuilder: (context, state) => _buildSlideTransitionPage(
+          key: state.pageKey,
+          child: const ForgotPasswordScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AuthRoutes.checkEmail,
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: CheckEmailScreen(
+            email: state.uri.queryParameters[AuthRoutes.emailParam],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AuthRoutes.verifyEmail,
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: VerifyEmailScreen(
+            token: state.uri.queryParameters[AuthRoutes.tokenParam],
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AuthRoutes.resetPassword,
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: ResetPasswordScreen(
+            token: state.uri.queryParameters[AuthRoutes.tokenParam],
+          ),
+        ),
       ),
       GoRoute(
         path: '/bay/:id',
