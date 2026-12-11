@@ -36,7 +36,50 @@ class ApiException implements Exception {
   bool get isUnauthorized => statusCode == 401;
   bool get isForbidden => statusCode == 403;
   bool get isNotFound => statusCode == 404;
+  bool get isConflict => statusCode == 409;
+  bool get isUnprocessable => statusCode == 422;
+  bool get isTooManyRequests => statusCode == 429;
   bool get isServerError => statusCode != null && statusCode! >= 500;
+
+  /// `detail` of an RFC 7807 problem body, if any.
+  String? get detail {
+    final body = data;
+    return body is Map<String, dynamic> ? body['detail'] as String? : null;
+  }
+
+  /// Field errors of a 422: `violations[].propertyPath` to its `message`
+  /// (backend #141). A business rule violation has an empty path and is
+  /// keyed by `''`. Only the first message of each field is kept.
+  Map<String, String> get fieldErrors {
+    final body = data;
+    if (body is! Map<String, dynamic>) return const {};
+    final violations = body['violations'];
+    if (violations is! List) return const {};
+
+    final errors = <String, String>{};
+    for (final violation in violations) {
+      if (violation is! Map) continue;
+      final path = violation['propertyPath'];
+      final message = violation['message'];
+      if (path is String && message is String) {
+        errors.putIfAbsent(path, () => message);
+      }
+    }
+    return errors;
+  }
+
+  /// `code` of each 422 violation (e.g. `invalid_legal_acceptance`).
+  List<String> get violationCodes {
+    final body = data;
+    if (body is! Map<String, dynamic>) return const [];
+    final violations = body['violations'];
+    if (violations is! List) return const [];
+    return [
+      for (final violation in violations)
+        if (violation is Map && violation['code'] is String)
+          violation['code'] as String,
+    ];
+  }
 
   static String? _extractMessage(dynamic data) {
     if (data is Map<String, dynamic>) {
